@@ -179,6 +179,41 @@
     #historySearchInput::-webkit-search-cancel-button {
       -webkit-appearance: none;
     }
+
+    /* ── AI 착샷·상세컷 스타일 카드 ─────────────────────── */
+    .shoot-style {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      transition: all 0.15s ease;
+    }
+    .shoot-style:active { transform: scale(0.985); }
+    .shoot-style.is-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .shoot-style.is-active .shoot-desc { color: #cbd5e1; }
+    .shoot-style .shoot-desc { color: #64748b; }
+    .shoot-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.82);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .shoot-lightbox img {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+      background: #fff;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -264,6 +299,87 @@
           <!-- 업로드된 이미지 썸네일 그리드 -->
           <div id="previewContainer" class="hidden mt-4">
             <div id="previewGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- AI 착샷 · 상세컷 스튜디오 -->
+        <div id="shootStudioCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              </span>
+              <h2 class="text-sm font-bold text-slate-900">AI 착샷 · 상세컷</h2>
+            </div>
+            <span id="shootSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">사진 대기</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed mb-3">
+            올린 옷 사진으로 <b class="text-slate-700">원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업</b>을 만들어요. 위 상품 설명 생성은 그대로 쓰시면 됩니다.
+          </p>
+
+          <div id="shootEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-3 py-4 text-center">
+            <p class="text-[11px] text-slate-500">먼저 위에서 옷 사진을 1장 이상 올려 주세요.</p>
+          </div>
+
+          <div id="shootBody" class="hidden space-y-3">
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+              <img id="shootSourceThumb" alt="선택한 옷 사진" class="w-11 h-11 rounded-lg object-cover bg-slate-200 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-bold text-slate-800 leading-tight">이 사진으로 만듭니다</p>
+                <p id="shootSourceName" class="text-[10px] text-slate-500 truncate">대표 사진</p>
+              </div>
+              <button id="shootSourceCycle" type="button" class="hidden shrink-0 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold text-slate-700">사진 바꾸기</button>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-slate-500 mb-1.5">어떤 컷을 만들까요?</p>
+              <div id="shootStyles" role="radiogroup" aria-label="생성 스타일" class="grid grid-cols-2 gap-2"></div>
+              <p id="shootHint" class="text-[10.5px] text-slate-500 mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-700">내 고정 모델 얼굴</span>
+                <span id="shootFaceBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600">미등록</span>
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <div id="shootFaceAva" class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-base overflow-hidden shrink-0">👤</div>
+                <p class="text-[10px] text-slate-500 leading-snug flex-1">착용 컷에 쓸 얼굴을 한 번 등록하면 계속 같은 얼굴로 만들어요. 사진은 <b class="text-slate-700">이 기기 브라우저에만</b> 저장되고 공개되지 않아요.</p>
+              </div>
+              <div class="flex gap-1.5 mt-2">
+                <button id="shootFacePick" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">얼굴 등록</button>
+                <button id="shootFaceRemove" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-500">해제</button>
+                <input id="shootFaceInput" type="file" accept="image/*" class="file-input-hidden" tabindex="-1" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <button id="shootGenerate" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all disabled:bg-slate-300">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span id="shootGenerateLabel">선택한 컷 만들기</span>
+              </button>
+              <button id="shootBatch" type="button" class="w-full py-2.5 rounded-xl bg-white border border-dashed border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors disabled:opacity-50">
+                4종 세트 한 번에 만들기
+              </button>
+            </div>
+
+            <div id="shootStatus" class="hidden items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-900">
+              <span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-amber-300 border-t-amber-700 animate-spin shrink-0"></span>
+              <span id="shootStatusText">만들고 있어요…</span>
+            </div>
+
+            <div id="shootResult" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-slate-700">결과 갤러리</p>
+                <span id="shootResultMeta" class="text-[10px] text-slate-400"></span>
+              </div>
+              <div id="shootGallery" class="grid grid-cols-2 gap-2"></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="shootSaveAll" type="button" class="py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50">전체 저장</button>
+                <button id="shootShareAll" type="button" class="py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800 hover:bg-slate-200/70">전체 공유</button>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">사진을 누르면 크게 볼 수 있어요. AI가 그리는 방식이라 결과가 조금씩 달라집니다.</p>
+            </div>
           </div>
         </div>
 
@@ -3232,6 +3348,682 @@ ${toneGuideline}
 
     // 첫 화면에서 저장 개수 배지 반영
     refreshHistoryBadge();
+
+    // ─────────────────────────────────────────────
+    // AI 착샷 · 상세컷 스튜디오
+    //  - 올린 대표 사진으로 4종 컷(원목 행거샷/스튜디오 코디컷/카페 야외컷/디테일 클로즈업) + 4종 세트
+    //  - 고정 모델 얼굴은 이 기기 브라우저(localStorage)에만 저장. 공개 저장소·서버에 인물 사진 없음
+    //  - 이미지 429는 "Tier 1 유료 결제 필요"로 구분 안내 (상품설명 텍스트 생성은 무료 키로 계속 사용)
+    // ─────────────────────────────────────────────
+    (function () {
+      'use strict';
+
+      const SHOOT_FACE_KEY = 'moapick_fixed_model_face';
+      const SHOOT_IMAGE_MODELS = ['gemini-3.1-flash-image', 'gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-lite-image', 'gemini-2.5-flash-image'];
+
+      const SHOOT_STYLES = [
+        { k: 'hanger', emoji: '🪵', label: '원목 행거샷', short: '행거', desc: '오프화이트 벽 + 원목 옷걸이', usesModel: false, ratio: '4:5' },
+        { k: 'studio', emoji: '🏷️', label: '스튜디오 코디컷', short: '스튜디오', desc: '밝은 자연광 스튜디오 착샷', usesModel: true, ratio: '3:4' },
+        { k: 'cafe', emoji: '☕', label: '카페 야외컷', short: '카페', desc: '서울 카페 테라스 착용 컷', usesModel: true, ratio: '3:4' },
+        { k: 'detail', emoji: '🔍', label: '디테일 클로즈업', short: '디테일', desc: '목~허벅지 반신, 원단 강조', usesModel: false, ratio: '3:4' }
+      ];
+      const SHOOT_BATCH = ['hanger', 'studio', 'cafe', 'detail'];
+      const POSE = 'upright relaxed posture, straight neck alignment, shoulders relaxed back, chin slightly tucked, no forward head posture, natural candid fashion model stance, gentle relaxed smile';
+
+      const shootState = { sel: 'hanger', srcIndex: 0, results: [], busy: false, faceImg: null };
+
+      const $ = (id) => document.getElementById(id);
+
+      /* ── 고정 모델 얼굴 저장소 ── */
+      function readFace() {
+        try { return localStorage.getItem(SHOOT_FACE_KEY) || ''; } catch (e) { return ''; }
+      }
+      function writeFace(v) {
+        try { v ? localStorage.setItem(SHOOT_FACE_KEY, v) : localStorage.removeItem(SHOOT_FACE_KEY); } catch (e) {}
+      }
+      function fileToFace(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+            reject(new Error('사진 파일만 등록할 수 있습니다.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const im = new Image();
+            im.onload = () => {
+              const sc = Math.min(1, 500 / (im.naturalWidth || im.width));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round((im.naturalWidth || im.width) * sc));
+              c.height = Math.max(1, Math.round((im.naturalHeight || im.height) * sc));
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(im, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', 0.86));
+            };
+            im.onerror = () => reject(new Error('얼굴 사진을 열지 못했습니다. 다른 사진으로 시도해 주세요.'));
+            im.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
+          reader.readAsDataURL(file);
+        });
+      }
+      function loadImageEl(src) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('이미지를 열지 못했습니다.'));
+          im.src = src;
+        });
+      }
+
+      /* ── 캔버스 ── */
+      function downscale(img, maxSide) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const sc = Math.min(1, maxSide / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * sc));
+        c.height = Math.max(1, Math.round(h * sc));
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      }
+      // 왼쪽: 고정 모델 얼굴 / 오른쪽: 상품 사진
+      function composeRef(faceImg, garmentImg) {
+        const H = 1200, FACE_W = 460;
+        const gw = garmentImg.naturalWidth || garmentImg.width;
+        const gh = garmentImg.naturalHeight || garmentImg.height;
+        const gs = Math.min(H / gh, 1100 / gw);
+        const gW = Math.max(1, Math.round(gw * gs));
+        const gH = Math.max(1, Math.round(gh * gs));
+        const c = document.createElement('canvas');
+        c.width = FACE_W + gW;
+        c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        const fw = faceImg.naturalWidth || faceImg.width;
+        const fh = faceImg.naturalHeight || faceImg.height;
+        const fs = Math.min((FACE_W - 40) / fw, 760 / fh);
+        const dw = Math.round(fw * fs), dh = Math.round(fh * fs);
+        ctx.drawImage(faceImg, Math.round((FACE_W - dw) / 2), Math.round(Math.max(20, (H - dh) / 2 - 60)), dw, dh);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(garmentImg, FACE_W, 0, gW, gH);
+        return c;
+      }
+      function toB64(canvas) {
+        const url = canvas.toDataURL('image/jpeg', 0.92);
+        return url.slice(url.indexOf(',') + 1);
+      }
+      function b64ToBlob(b64, mime) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime || 'image/png' });
+      }
+
+      /* ── 프롬프트 ── */
+      const KEEP = [
+        'KEEP THE GARMENT EXACTLY',
+        '- Identical color and shade, fabric texture and sheen, knit / quilting / print pattern and its alignment.',
+        '- Every button, zipper and pull, drawstring and cord stopper, ribbon tie, pocket, seam, trim, label and proportion.',
+        '- Same sleeve length, hem shape and silhouette. Do not redesign, restyle, recolor, shorten, lengthen, slim or widen anything.',
+        '- Only the setting, pose and framing may change.'
+      ].join('\n');
+      const CLEAN = [
+        'OUTPUT RULES',
+        '- One single photograph. No collage, no split image, no side-by-side panels, no border, no grid.',
+        '- No text, no watermark, no logo overlay, no price tag with readable text.',
+        '- Realistic Korean online-boutique e-commerce photography, natural skin texture, sharp focus.'
+      ].join('\n');
+
+      function buildPrompt(style, hasFace) {
+        const lines = ["You are a Korean women's fashion e-commerce photographer and retoucher."];
+        if (style === 'hanger') {
+          lines.push(
+            '',
+            'TASK',
+            'Re-shoot the garment in the uploaded photo as a clean studio "hanger shot" a buyer can use in a line sheet.',
+            '- The garment hangs straight down from one natural light oak wooden shirt hanger, seen from the exact front, centered, fully inside the frame with generous margins.',
+            '- The hanger\'s metal hook is visible above the neckline; the hanger shoulders are hidden behind the garment.',
+            '- Background: flat seamless pure white (#FFFFFF) studio backdrop, no gradient banding, no props, no floor line.',
+            '- Lighting: soft and even from the upper left, with a faint soft contact shadow behind the garment and no blown highlights.',
+            '',
+            'REMOVE',
+            '- People, hands, mannequins, other garments, racks, furniture, background clutter.',
+            '',
+            KEEP,
+            '',
+            'OUTPUT',
+            '- One vertical 4:5 product photo, the garment filling about 70% of the frame width.',
+            CLEAN
+          );
+          return lines.join('\n');
+        }
+
+        lines.push('', 'Create ONE single unified 3:4 vertical photograph. It is NOT a collage, NOT a split image and NOT a side-by-side layout.', '');
+        lines.push(hasFace
+          ? [
+              'REFERENCE IMAGE — two panels',
+              'The attached image contains two separate references. The LEFT panel is the face of the model to use. The RIGHT panel is the garment to wear.',
+              'Use the exact facial identity from the left panel: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
+              'Do NOT copy the reference layout: the finished image must be one seamless photograph of one single person, with no panels, no visible seams and no second person.'
+            ].join('\n')
+          : 'MODEL\nUse a natural-looking Korean woman in her late twenties to early thirties as the model, with a natural, gentle, softly smiling expression looking toward the camera, neat natural dark hair.');
+
+        if (style === 'detail') {
+          lines.push(
+            '',
+            'TASK',
+            'A close-up worn detail shot of the exact garment in the photo, framed from the neck down to mid-thigh. The face is mostly or fully out of frame — do not invent a face close-up.',
+            '- The garment is worn by a woman with a natural figure, showing how it really drapes.',
+            '- Emphasize fabric texture and details: quilting lines, knit structure, zipper, buttons, drawstrings and cord stoppers, ribbon ties, pockets, stitching and finish.',
+            '- Soft bright studio light from the side, warm off-white background, shallow depth of field.',
+            '- POSTURE: ' + POSE + '. Shoulders relaxed, body upright, no leaning.',
+            '',
+            'REMOVE',
+            '- Other garments, racks, cluttered store background, price tags with readable text.',
+            '',
+            KEEP,
+            '',
+            CLEAN
+          );
+          return lines.join('\n');
+        }
+
+        const scene = style === 'cafe'
+          ? 'a sunlit Seoul cafe terrace in the afternoon, warm natural daylight, softly blurred cafe facade, plants and street behind her, editorial lifestyle mood'
+          : 'a bright minimalist Seoul daylight studio, seamless warm off-white wall, soft diffused window light from the side, subtle floor shadow, shallow depth of field';
+
+        lines.push(
+          '',
+          'TASK',
+          'A shopping-mall lookbook photo of the model wearing the exact garment in the photo as the main piece.',
+          '- Style it the way a Korean online boutique would: the garment over simple neutral basics, light-wash wide denim or neutral slacks and clean shoes so the garment stays the focus.',
+          '- SCENE: ' + scene + '.',
+          '- FRAMING: three-quarter or knee-up, centered, the garment fully visible and in focus.',
+          '- POSE & POSTURE: standing naturally, ' + POSE + '. Arms relaxed, no stiff or exaggerated posing, no hand covering the garment.',
+          '',
+          'REMOVE',
+          '- Other people, other garments, hangers, racks, cluttered backgrounds, readable brand text.',
+          '',
+          KEEP,
+          '',
+          CLEAN
+        );
+        return lines.join('\n');
+      }
+
+      /* ── API ── */
+      function tierMessage(detail) {
+        const extra = /limit:\s*0/i.test(String(detail || '')) ? ' (무료 등급은 이미지 모델 한도가 0으로 잡혀 있습니다)' : '';
+        return '이미지 생성은 Google AI 스튜디오에서 유료 결제(Tier 1)를 연결한 프로젝트의 API 키가 필요합니다' + extra +
+          '. 상품설명 글 생성은 지금 쓰시는 무료 키로도 계속 됩니다.';
+      }
+      function authErr(status, detail) {
+        if (status === 401 || status === 403) return true;
+        const d = String(detail || '').toUpperCase();
+        return ['API_KEY_INVALID', 'API KEY NOT VALID', 'API KEY EXPIRED', 'PERMISSION_DENIED'].some(x => d.includes(x));
+      }
+      function modelGone(status, detail) {
+        if (status === 404) return true;
+        const d = String(detail || '').toLowerCase();
+        return ['not found', 'is not supported', 'does not exist'].some(x => d.includes(x));
+      }
+
+      async function callImageModel(model, body, key) {
+        const res = await fetch(`${GEMINI_API_BASE}/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(body)
+        });
+        if (res.ok) return res.json();
+        let err = {};
+        try { err = await res.json(); } catch (e) {}
+        const detail = (err && err.error && err.error.message) || `요청 실패 (${res.status})`;
+        const e = new Error(detail);
+        e.status = res.status;
+        e.detail = detail;
+        throw e;
+      }
+
+      function extractImage(json) {
+        const cand = json && json.candidates && json.candidates[0];
+        if (!cand) {
+          const blocked = json && json.promptFeedback && json.promptFeedback.blockReason;
+          throw new Error(blocked ? '사진이 안전 필터에 걸렸습니다. 다른 사진으로 시도해 주세요.' : '결과 이미지를 받지 못했습니다.');
+        }
+        const parts = (cand.content && cand.content.parts) || [];
+        let text = '';
+        for (const p of parts) {
+          const inl = p.inlineData || p.inline_data;
+          const mime = inl && (inl.mimeType || inl.mime_type);
+          if (mime && mime.indexOf('image/') === 0 && inl.data) return { b64: inl.data, mime };
+          if (p.text) text += p.text;
+        }
+        if (cand.finishReason === 'IMAGE_SAFETY' || cand.finishReason === 'SAFETY') {
+          throw new Error('사진이 안전 필터에 걸려 이미지를 만들지 못했습니다.');
+        }
+        throw new Error(text ? `이미지 대신 이런 답이 왔습니다: ${text.slice(0, 100)}` : '결과 이미지를 받지 못했습니다.');
+      }
+
+      async function generateOne(styleKey, garmentImg) {
+        const key = loadApiKey();
+        if (!key) {
+          const e = new Error('제미나이 API 키가 없습니다. 상단 "키 설정"에서 먼저 저장해 주세요.');
+          e.code = 'NO_KEY';
+          throw e;
+        }
+        const st = SHOOT_STYLES.find(s => s.k === styleKey);
+        const useFace = !!shootState.faceImg && st.usesModel;
+        const ref = useFace ? composeRef(shootState.faceImg, garmentImg) : downscale(garmentImg, 1536);
+        const ratio = styleKey === 'hanger' ? '4:5' : '3:4';
+        const base = {
+          contents: [{
+            role: 'user',
+            parts: [
+              { inlineData: { mimeType: 'image/jpeg', data: toB64(ref) } },
+              { text: buildPrompt(styleKey, useFace) }
+            ]
+          }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: '2K' } }
+        };
+        const variants = () => {
+          const full = JSON.parse(JSON.stringify(base));
+          const noSize = JSON.parse(JSON.stringify(base)); delete noSize.generationConfig.imageConfig.imageSize;
+          const noIcon = JSON.parse(JSON.stringify(base)); delete noIcon.generationConfig.imageConfig;
+          const minimal = { contents: JSON.parse(JSON.stringify(base.contents)), generationConfig: { responseModalities: ['IMAGE'] } };
+          const bare = { contents: JSON.parse(JSON.stringify(base.contents)) };
+          return [full, noSize, noIcon, minimal, bare];
+        };
+        let lastErr = null;
+        for (let mi = 0; mi < SHOOT_IMAGE_MODELS.length; mi++) {
+          const model = SHOOT_IMAGE_MODELS[mi];
+          const tries = variants();
+          for (let a = 0; a < tries.length; a++) {
+            try {
+              const json = await callImageModel(model, tries[a], key);
+              const out = extractImage(json);
+              const blob = b64ToBlob(out.b64, out.mime);
+              return { blob, url: URL.createObjectURL(blob), model, style: styleKey };
+            } catch (err) {
+              const status = err.status;
+              const detail = err.detail || err.message || '';
+              if (status === 400 && /imageConfig|imageSize|aspectRatio|responseModalities|Unknown name|Invalid JSON payload|not supported/i.test(detail)) continue;
+              if (authErr(status, detail)) {
+                const e = new Error('API 키가 올바르지 않거나 권한이 없습니다. 키 설정에서 다시 확인해 주세요.');
+                e.code = 'AUTH';
+                throw e;
+              }
+              if (modelGone(status, detail)) { lastErr = err; break; }
+              if (status === 429) {
+                const e = new Error(tierMessage(detail));
+                e.code = 'IMAGE_TIER';
+                throw e;
+              }
+              if (status === 503 || status === 500) { lastErr = err; break; }
+              throw Object.assign(new Error(detail.slice(0, 160) || '이미지를 만들지 못했습니다.'), { code: 'API' });
+            }
+          }
+        }
+        const e = new Error(lastErr ? tierOrBusy(lastErr) : '이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        e.code = lastErr && lastErr.status === 429 ? 'IMAGE_TIER' : 'API';
+        throw e;
+      }
+      function tierOrBusy(err) {
+        if (err && err.status === 429) return tierMessage(err.detail);
+        return '제미나이 서버가 잠시 혼잡합니다. 1~2분 뒤 다시 시도해 주세요.';
+      }
+
+      /* ── 저장·공유 ── */
+      function stampNow() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+      }
+      function shootFileName(item) {
+        const st = SHOOT_STYLES.find(s => s.k === item.style);
+        return `MOAPICK_${st ? st.short : 'shoot'}_${stampNow()}.png`;
+      }
+      function downloadBlob(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
+      async function saveItem(item) {
+        downloadBlob(item.blob, shootFileName(item));
+      }
+      async function shareItem(item) {
+        const file = new File([item.blob], shootFileName(item), { type: item.blob.type || 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '모아픽 착샷' });
+          return true;
+        }
+        downloadBlob(item.blob, shootFileName(item));
+        return false;
+      }
+
+      /* ── UI ── */
+      function styleLabel(k) {
+        const st = SHOOT_STYLES.find(s => s.k === k);
+        return st ? st.label : k;
+      }
+      function refreshSource() {
+        const imgs = state.images || [];
+        const has = imgs.length > 0;
+        const badge = $('shootSourceBadge');
+        $('shootEmpty').classList.toggle('hidden', has);
+        $('shootBody').classList.toggle('hidden', !has);
+        if (!has) {
+          badge.textContent = '사진 대기';
+          return;
+        }
+        if (shootState.srcIndex >= imgs.length) shootState.srcIndex = 0;
+        const img = imgs[shootState.srcIndex];
+        $('shootSourceThumb').src = img.previewUrl;
+        $('shootSourceName').textContent = `사진 ${shootState.srcIndex + 1} / ${imgs.length}장` + (shootState.srcIndex === 0 ? ' (대표)' : '');
+        $('shootSourceCycle').classList.toggle('hidden', imgs.length < 2);
+        badge.textContent = `${imgs.length}장 준비됨`;
+      }
+
+      function renderStyles() {
+        const el = $('shootStyles');
+        el.innerHTML = SHOOT_STYLES.map(s => `
+          <button type="button" role="radio" aria-checked="${s.k === shootState.sel}" data-k="${s.k}" class="shoot-style ${s.k === shootState.sel ? 'is-active' : ''} flex flex-col items-start gap-0.5 p-2.5 rounded-xl text-left">
+            <span class="text-base leading-none mb-0.5">${s.emoji}</span>
+            <span class="text-[12px] font-bold leading-tight">${s.label}</span>
+            <span class="shoot-desc text-[10px] leading-snug">${s.desc}</span>
+          </button>`).join('');
+        el.querySelectorAll('[data-k]').forEach(btn => {
+          btn.addEventListener('click', () => selectStyle(btn.dataset.k));
+        });
+      }
+
+      function selectStyle(k) {
+        shootState.sel = k;
+        $('shootStyles').querySelectorAll('[data-k]').forEach(b => {
+          const on = b.dataset.k === k;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        const st = SHOOT_STYLES.find(s => s.k === k);
+        const hint = $('shootHint');
+        if (!st.usesModel) {
+          hint.textContent = k === 'hanger' ? '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.' : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.';
+        } else if (readFace()) {
+          hint.textContent = '등록한 고정 모델 얼굴로 만들어요.';
+        } else {
+          hint.textContent = '기본 한국 2030 여성 모델로 만들어요. 내 얼굴을 쓰려면 아래에서 등록하세요.';
+        }
+        $('shootGenerateLabel').textContent = `${st.label} 만들기`;
+      }
+
+      function renderFace() {
+        const face = readFace();
+        const ava = $('shootFaceAva');
+        const badge = $('shootFaceBadge');
+        if (face) {
+          ava.innerHTML = `<img src="${face}" alt="등록된 고정 모델 얼굴" class="w-full h-full object-cover" />`;
+          badge.textContent = '등록됨';
+          badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+          $('shootFaceRemove').classList.remove('hidden');
+          $('shootFacePick').textContent = '얼굴 변경';
+        } else {
+          ava.innerHTML = '👤';
+          badge.textContent = '미등록';
+          badge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+          $('shootFaceRemove').classList.add('hidden');
+          $('shootFacePick').textContent = '얼굴 등록';
+        }
+      }
+      async function loadFaceImage() {
+        const face = readFace();
+        shootState.faceImg = null;
+        if (!face) return;
+        try { shootState.faceImg = await loadImageEl(face); } catch (e) { shootState.faceImg = null; }
+      }
+
+      function setBusy(v) {
+        shootState.busy = v;
+        $('shootGenerate').disabled = v;
+        $('shootBatch').disabled = v;
+      }
+      function showStatus(msg) {
+        $('shootStatus').classList.remove('hidden');
+        $('shootStatus').classList.add('flex');
+        $('shootStatusText').textContent = msg;
+      }
+      function hideStatus() {
+        $('shootStatus').classList.add('hidden');
+        $('shootStatus').classList.remove('flex');
+      }
+
+      function renderGallery() {
+        const wrap = $('shootResult');
+        const grid = $('shootGallery');
+        if (!shootState.results.length) {
+          wrap.classList.add('hidden');
+          grid.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        $('shootResultMeta').textContent = `${shootState.results.length}장 · ${shootState.results[0].model.replace('gemini-', '')}`;
+        grid.innerHTML = shootState.results.map((r, i) => {
+          const st = SHOOT_STYLES.find(s => s.k === r.style);
+          return `
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <button type="button" class="block w-full aspect-[3/4] bg-slate-100 shoot-open" data-i="${i}" aria-label="${st.label} 크게 보기">
+                <img src="${r.url}" alt="${st.label}" class="w-full h-full object-cover" />
+              </button>
+              <div class="flex items-center justify-between gap-1 px-1.5 py-1.5">
+                <span class="text-[10px] font-bold text-slate-700 truncate">${st.short}</span>
+                <span class="flex gap-1 shrink-0">
+                  <button type="button" class="shoot-save px-1.5 py-1 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700" data-i="${i}">저장</button>
+                  <button type="button" class="shoot-share px-1.5 py-1 rounded-md bg-slate-900 text-[10px] font-bold text-white" data-i="${i}">공유</button>
+                </span>
+              </div>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('.shoot-save').forEach(b => b.addEventListener('click', async () => {
+          const item = shootState.results[Number(b.dataset.i)];
+          if (!item) return;
+          await saveItem(item);
+          showToast('사진첩에 저장했습니다. (다운로드 폴더 확인)', 'success');
+        }));
+        grid.querySelectorAll('.shoot-share').forEach(b => b.addEventListener('click', async () => {
+          const item = shootState.results[Number(b.dataset.i)];
+          if (!item) return;
+          try {
+            const ok = await shareItem(item);
+            if (!ok) showToast('이 브라우저는 바로 공유가 안 되어 저장으로 대신했습니다.');
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            showToast('공유하지 못했습니다.', 'error');
+          }
+        }));
+        grid.querySelectorAll('.shoot-open').forEach(b => b.addEventListener('click', () => {
+          const item = shootState.results[Number(b.dataset.i)];
+          if (item) openLightbox(item);
+        }));
+      }
+
+      function openLightbox(item) {
+        const box = document.createElement('div');
+        box.className = 'shoot-lightbox';
+        box.innerHTML = `
+          <div class="w-full max-w-md flex flex-col items-center gap-3">
+            <img src="${item.url}" alt="${styleLabel(item.style)}" />
+            <div class="flex gap-2">
+              <button type="button" class="lb-save px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold">저장</button>
+              <button type="button" class="lb-share px-4 py-2.5 rounded-xl bg-slate-700 text-white text-xs font-bold">공유</button>
+              <button type="button" class="lb-close px-4 py-2.5 rounded-xl bg-white/15 text-white text-xs font-bold border border-white/30">닫기</button>
+            </div>
+          </div>`;
+        box.querySelector('.lb-save').addEventListener('click', async () => { await saveItem(item); showToast('사진첩에 저장했습니다.', 'success'); });
+        box.querySelector('.lb-share').addEventListener('click', async () => {
+          try { await shareItem(item); } catch (err) {}
+        });
+        box.querySelector('.lb-close').addEventListener('click', () => box.remove());
+        box.addEventListener('click', (e) => { if (e.target === box) box.remove(); });
+        document.body.appendChild(box);
+      }
+
+      async function garmentImage() {
+        const imgs = state.images || [];
+        if (!imgs.length) return null;
+        const item = imgs[Math.min(shootState.srcIndex, imgs.length - 1)];
+        return loadImageEl(`data:${item.mimeType || 'image/jpeg'};base64,${item.base64}`);
+      }
+
+      async function runOne() {
+        if (shootState.busy) return;
+        const img = await garmentImage();
+        if (!img) { showToast('먼저 옷 사진을 1장 이상 올려 주세요.', 'error'); return; }
+        if (!loadApiKey()) { showToast('제미나이 API 키를 먼저 저장해 주세요.', 'error'); openApiKeyModal(); return; }
+        setBusy(true);
+        await loadFaceImage();
+        const started = Date.now();
+        showStatus(`${styleLabel(shootState.sel)} 만드는 중…`);
+        const timer = setInterval(() => {
+          const sec = Math.round((Date.now() - started) / 1000);
+          $('shootStatusText').textContent = `${styleLabel(shootState.sel)} 만드는 중… (${sec}초)`;
+        }, 1000);
+        try {
+          const out = await generateOne(shootState.sel, img);
+          shootState.results = [out].concat(shootState.results.filter(r => r.style !== out.style));
+          renderGallery();
+          showToast(`${styleLabel(out.style)} 완성!`, 'success');
+        } catch (err) {
+          showToast(err.message || '이미지를 만들지 못했습니다.', 'error');
+          if (err.code === 'NO_KEY' || err.code === 'AUTH') openApiKeyModal();
+        } finally {
+          clearInterval(timer);
+          hideStatus();
+          setBusy(false);
+        }
+      }
+
+      async function runBatch() {
+        if (shootState.busy) return;
+        const img = await garmentImage();
+        if (!img) { showToast('먼저 옷 사진을 1장 이상 올려 주세요.', 'error'); return; }
+        if (!loadApiKey()) { showToast('제미나이 API 키를 먼저 저장해 주세요.', 'error'); openApiKeyModal(); return; }
+        setBusy(true);
+        await loadFaceImage();
+        shootState.results = [];
+        renderGallery();
+        let done = 0;
+        try {
+          for (let i = 0; i < SHOOT_BATCH.length; i++) {
+            const k = SHOOT_BATCH[i];
+            showStatus(`4종 세트 ${i + 1}/4 · ${styleLabel(k)} 만드는 중…`);
+            try {
+              const out = await generateOne(k, img);
+              shootState.results.push(out);
+              renderGallery();
+              done++;
+            } catch (err) {
+              if (err.code === 'IMAGE_TIER' || err.code === 'AUTH' || err.code === 'NO_KEY') {
+                showToast(`${styleLabel(k)}에서 멈췄습니다. ${err.message || ''}`, 'error');
+                break;
+              }
+              showToast(`${styleLabel(k)} 실패: ${err.message || ''}`, 'error');
+            }
+          }
+          if (done) showToast(`${done}장을 만들었습니다. 마음에 드는 컷을 저장하세요.`, 'success');
+        } finally {
+          hideStatus();
+          setBusy(false);
+        }
+      }
+
+      function bind() {
+        if (!$('shootStudioCard')) return;
+        renderStyles();
+        renderFace();
+        loadFaceImage();
+        refreshSource();
+        selectStyle(shootState.sel);
+
+        $('shootGenerate').addEventListener('click', runOne);
+        $('shootBatch').addEventListener('click', runBatch);
+        $('shootSourceCycle').addEventListener('click', () => {
+          const n = (state.images || []).length;
+          if (n < 2) return;
+          shootState.srcIndex = (shootState.srcIndex + 1) % n;
+          refreshSource();
+        });
+
+        $('shootFacePick').addEventListener('click', () => {
+          const input = $('shootFaceInput');
+          input.value = '';
+          input.click();
+        });
+        $('shootFaceInput').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const url = await fileToFace(file);
+            writeFace(url);
+            renderFace();
+            await loadFaceImage();
+            selectStyle(shootState.sel);
+            showToast('고정 모델 얼굴을 이 기기에 저장했습니다.', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          try { e.target.value = ''; } catch (err) {}
+        });
+        $('shootFaceRemove').addEventListener('click', () => {
+          writeFace('');
+          shootState.faceImg = null;
+          renderFace();
+          selectStyle(shootState.sel);
+          showToast('고정 모델 얼굴을 해제했습니다. 기본 모델로 만듭니다.');
+        });
+
+        $('shootSaveAll').addEventListener('click', async () => {
+          for (const item of shootState.results) {
+            await saveItem(item);
+            await new Promise(r => setTimeout(r, 450));
+          }
+          showToast(`${shootState.results.length}장 저장을 시작했습니다. (다운로드 폴더 확인)`, 'success');
+        });
+        $('shootShareAll').addEventListener('click', async () => {
+          try {
+            const files = shootState.results.map(item => new File([item.blob], shootFileName(item), { type: item.blob.type || 'image/png' }));
+            if (navigator.canShare && navigator.canShare({ files })) {
+              await navigator.share({ files, title: '모아픽 착샷 세트' });
+            } else {
+              for (const item of shootState.results) { await saveItem(item); await new Promise(r => setTimeout(r, 450)); }
+              showToast('이 브라우저는 여러 장 공유가 안 되어 전체 저장으로 대신했습니다.');
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            showToast('공유하지 못했습니다.', 'error');
+          }
+        });
+
+        // 사진이 추가·삭제되면 소스 표시를 갱신
+        const badge = document.getElementById('imageCountBadge');
+        if (badge && window.MutationObserver) {
+          new MutationObserver(() => refreshSource()).observe(badge, { childList: true, characterData: true, subtree: true });
+        }
+        window.addEventListener('focus', refreshSource);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSource(); });
+
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+      else bind();
+    })();
   </script>
 </body>
 </html>
