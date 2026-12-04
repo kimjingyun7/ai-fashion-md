@@ -201,7 +201,7 @@
     .pt-thumb.is-active { border-color: #0f172a; }
     .pt-stage {
       position: relative; display: flex; align-items: center; justify-content: center;
-      width: 100%; padding: 8px; border-radius: 16px; overflow: hidden;
+      width: 100%; padding: 14px; border-radius: 16px; overflow: hidden;
       background: #fff; border: 1px solid #e2e8f0; touch-action: none;
     }
     .pt-wrap { position: relative; display: inline-block; line-height: 0; max-width: 100%; touch-action: none; }
@@ -3711,7 +3711,7 @@ ${toneGuideline}
         const stage = P('ptoolStage');
         const bs = baseSize();
         if (!stage || !bs) return { w: 1, h: 1 };
-        let W = Math.floor((stage.clientWidth || 0) - 16);
+        let W = Math.floor((stage.clientWidth || 0) - 28);
         if (W < 80) W = 300;
         let H = W / bs.ar;
         const maxH = Math.min(window.innerHeight * 0.5, 460);
