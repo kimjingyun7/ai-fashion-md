@@ -180,6 +180,54 @@
       -webkit-appearance: none;
     }
 
+    /* ── 사진 자르기·보정 도구 ─────────────────────────── */
+    details#photoToolsCard summary { list-style: none; }
+    details#photoToolsCard summary::-webkit-details-marker { display: none; }
+    details#photoToolsCard .pt-chev { transition: transform .2s ease; }
+    details#photoToolsCard[open] .pt-chev { transform: rotate(180deg); }
+    .pt-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 11px; border-radius: 11px; border: 1px solid #e2e8f0;
+      background: #fff; color: #334155; font-size: 11.5px; font-weight: 700;
+      line-height: 1.1; white-space: nowrap; transition: all .15s ease;
+    }
+    .pt-chip.is-active { background: #0f172a; border-color: #0f172a; color: #fff; }
+    .pt-chip .sw { width: 14px; height: 14px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+    .pt-thumb {
+      width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; overflow: hidden;
+      border: 2px solid transparent; background: #f1f5f9; padding: 0;
+    }
+    .pt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pt-thumb.is-active { border-color: #0f172a; }
+    .pt-stage {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 8px; border-radius: 16px; overflow: hidden;
+      background: #fff; border: 1px solid #e2e8f0; touch-action: none;
+    }
+    .pt-wrap { position: relative; display: inline-block; line-height: 0; max-width: 100%; touch-action: none; }
+    #ptCanvas { display: block; max-width: 100%; }
+    .pt-crop {
+      position: absolute; border: 1.5px solid #fff; outline: 1px solid rgba(15,23,42,.45);
+      box-shadow: 0 0 0 9999px rgba(15,23,42,.45); cursor: move; touch-action: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.42) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.42) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+    .pt-handle {
+      position: absolute; width: 22px; height: 22px; border-radius: 7px;
+      background: #fff; border: 1.5px solid #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,.28);
+      touch-action: none;
+    }
+    .pt-handle.nw { left: -12px; top: -12px; cursor: nwse-resize; }
+    .pt-handle.ne { right: -12px; top: -12px; cursor: nesw-resize; }
+    .pt-handle.sw { left: -12px; bottom: -12px; cursor: nesw-resize; }
+    .pt-handle.se { right: -12px; bottom: -12px; cursor: nwse-resize; }
+    .pt-slider { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; gap: 8px; }
+    .pt-slider span { font-size: 11px; font-weight: 700; color: #64748b; }
+    .pt-slider output { font-size: 11px; font-weight: 700; color: #334155; text-align: right; font-variant-numeric: tabular-nums; }
+    .pt-slider input[type=range] { width: 100%; accent-color: #0f172a; }
+
     /* ── AI 착샷·상세컷 스타일 카드 ─────────────────────── */
     .shoot-style {
       background: #fff;
@@ -302,6 +350,91 @@
           </div>
         </div>
 
+        <!-- 사진 자르기 · 색감 보정 · 압축 저장 -->
+        <details id="photoToolsCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-5 py-4 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 shrink-0 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+              </span>
+              <div class="min-w-0">
+                <h2 class="text-sm font-bold text-slate-900">사진 자르기 · 보정</h2>
+                <p class="text-[10.5px] text-slate-500 truncate">옆 옷 잘라내기 · 톤 맞추기 · 가볍게 저장</p>
+              </div>
+            </div>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">무료</span>
+              <i data-lucide="chevron-down" class="pt-chev w-4 h-4 text-slate-400"></i>
+            </span>
+          </summary>
+
+          <div class="px-5 pb-5">
+            <p class="text-[11px] text-slate-500 leading-relaxed mb-3">
+              옆 옷이 걸린 사진은 잘라 내고, 여러 장 색감을 한 번에 맞춰 저장해요. <b class="text-slate-700">사진은 이 기기 안에서만</b> 처리됩니다.
+            </p>
+
+            <div id="ptoolEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-3 py-4 text-center">
+              <p class="text-[11px] text-slate-500">먼저 위에서 옷 사진을 1장 이상 올려 주세요.</p>
+            </div>
+
+            <div id="ptoolBody" class="hidden space-y-3">
+              <div id="ptoolThumbs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+              <div class="pt-stage" id="ptoolStage">
+                <div class="pt-wrap" id="ptoolWrap">
+                  <canvas id="ptoolCanvas" aria-label="자르기 미리보기"></canvas>
+                  <div class="pt-crop" id="ptoolCrop">
+                    <span class="pt-handle nw" data-h="nw" aria-hidden="true"></span>
+                    <span class="pt-handle ne" data-h="ne" aria-hidden="true"></span>
+                    <span class="pt-handle sw" data-h="sw" aria-hidden="true"></span>
+                    <span class="pt-handle se" data-h="se" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">박스 가운데를 끌면 옮기고, 모서리를 끌면 크기가 바뀌어요. 잘라도 원본 사진은 남아 있어요.</p>
+
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">쇼핑몰 규격</p>
+                <div id="ptoolRatioChips" class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="자르기 비율"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="ptoolResetBox" type="button" class="py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">박스 초기화</button>
+                <button id="ptoolApplyCrop" type="button" class="py-2 rounded-xl bg-slate-900 text-[11px] font-bold text-white">이 영역으로 자르기</button>
+              </div>
+
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">색감 프리셋</p>
+                <div id="ptoolPresetChips" class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="색감 프리셋"></div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2">
+                <label class="pt-slider"><span>밝기</span><input type="range" id="ptoolBright" min="-50" max="50" value="0" step="1"><output id="ptoolBrightOut">0</output></label>
+                <label class="pt-slider"><span>대비</span><input type="range" id="ptoolContrast" min="-50" max="50" value="0" step="1"><output id="ptoolContrastOut">0</output></label>
+                <label class="pt-slider"><span>채도</span><input type="range" id="ptoolSat" min="-50" max="50" value="0" step="1"><output id="ptoolSatOut">0</output></label>
+                <label class="pt-slider"><span>색온도</span><input type="range" id="ptoolTemp" min="-50" max="50" value="0" step="1"><output id="ptoolTempOut">0</output></label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="ptoolResetTone" type="button" class="py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">색감 초기화</button>
+                <button id="ptoolUndo" type="button" class="py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">이 사진 원본으로</button>
+              </div>
+
+              <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">저장 화질 (용량 압축)</p>
+                <select id="ptoolQuality" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-800" aria-label="저장 화질"></select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button id="ptoolSaveAll" type="button" class="py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">전체 저장</button>
+                <button id="ptoolShare" type="button" class="py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800">공유</button>
+                <button id="ptoolSave" type="button" class="py-2.5 rounded-xl bg-slate-900 text-[11px] font-bold text-white">저장</button>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">전체 저장을 누르면 올린 사진 모두에 같은 색감을 적용해 저장해요. 자른 사진은 위 상품설명·착샷 생성에도 그대로 쓰여요.</p>
+            </div>
+          </div>
+        </details>
+
         <!-- AI 착샷 · 상세컷 스튜디오 -->
         <div id="shootStudioCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
           <div class="flex items-center justify-between mb-1.5">
@@ -314,7 +447,7 @@
             <span id="shootSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">사진 대기</span>
           </div>
           <p class="text-xs text-slate-500 leading-relaxed mb-3">
-            올린 옷 사진으로 <b class="text-slate-700">원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업</b>을 만들어요. 위 상품 설명 생성은 그대로 쓰시면 됩니다.
+            올린 옷 사진으로 <b class="text-slate-700">원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업 · 원단 4컷</b>을 만들어요. 위 상품 설명 생성은 그대로 쓰시면 됩니다.
           </p>
 
           <div id="shootEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-3 py-4 text-center">
@@ -335,6 +468,23 @@
               <p class="text-[11px] font-bold text-slate-500 mb-1.5">어떤 컷을 만들까요?</p>
               <div id="shootStyles" role="radiogroup" aria-label="생성 스타일" class="grid grid-cols-2 gap-2"></div>
               <p id="shootHint" class="text-[10.5px] text-slate-500 mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 space-y-2.5">
+              <div>
+                <p class="text-[11px] font-bold text-slate-700 mb-1.5">컬러 바리에이션 <span class="font-normal text-slate-400">같은 디자인, 색만 바꿈</span></p>
+                <div id="shootColorChips" class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="의류 색상"></div>
+                <input id="shootColorCustom" type="text" autocomplete="off" placeholder="직접 입력 (예: 라벤더, 카키)" class="mt-1.5 w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400" />
+              </div>
+              <div>
+                <p class="text-[11px] font-bold text-slate-700 mb-1.5">배경</p>
+                <div id="shootBgChips" class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="배경"></div>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold text-slate-700 mb-1.5">아쉬운 부분 콕 수정</p>
+                <textarea id="shootNote" rows="2" placeholder="예: 소매 조금 더 자연스럽게 / 배경 더 밝게 / 바지 핏 살짝 와이드하게" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-800 placeholder:text-slate-400 resize-none"></textarea>
+                <p class="text-[10px] text-slate-400 mt-1">쓴 내용을 반영해 다시 만들어요. 비워 두면 기본 규칙대로요.</p>
+              </div>
             </div>
 
             <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
@@ -490,6 +640,83 @@
               <span class="text-[10px] text-emerald-600 mt-0.5">+20,000 반올림</span>
             </div>
           </div>
+        </div>
+
+        <!-- 3-B. 의류 마진 계산기 -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+              </span>
+              <h2 class="text-sm font-bold text-slate-900">의류 마진 계산기</h2>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">순마진</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-500">판매가 (원)</span>
+              <input id="mgPrice" type="number" inputmode="numeric" min="0" placeholder="59000" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 font-bold focus:bg-white focus:border-slate-900 focus:outline-none" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-500">사입원가 (원)</span>
+              <input id="mgCost" type="number" inputmode="numeric" min="0" placeholder="25000" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 font-bold focus:bg-white focus:border-slate-900 focus:outline-none" />
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button id="mgFromRetail" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">소매가 가져오기</button>
+            <button id="mgFromCny" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">위안 원가 가져오기</button>
+          </div>
+
+          <label class="block mt-3">
+            <span class="text-[11px] font-semibold text-slate-500">판매 플랫폼</span>
+            <select id="mgPlatform" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold">
+              <option value="custom">직접입력</option>
+              <option value="ably">에이블리 (예: 19.8%)</option>
+              <option value="zigzag">지그재그 (예: 12.6%)</option>
+              <option value="smartstore">스마트스토어 (예: 8.0%)</option>
+              <option value="musinsa">무신사 (예: 30.0%)</option>
+              <option value="own">자사몰 카페24·카드결제 (예: 3.5%)</option>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-500">수수료율 (%)</span>
+              <input id="mgFee" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="0" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 font-bold focus:bg-white focus:border-slate-900 focus:outline-none" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-500">택배·포장비 (원)</span>
+              <input id="mgShip" type="number" inputmode="numeric" min="0" value="3000" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 text-slate-900 font-bold focus:bg-white focus:border-slate-900 focus:outline-none" />
+            </label>
+          </div>
+
+          <label class="flex items-center gap-2 mt-2.5 text-[11.5px] text-slate-600">
+            <input id="mgVat" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
+            부가세 10% 반영 (판매가 ÷ 11)
+          </label>
+
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[10.5px] font-semibold text-slate-500">플랫폼 수수료</p>
+              <p id="mgFeeOut" class="text-xs sm:text-sm font-extrabold text-slate-800 tracking-tight mt-1">-</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[10.5px] font-semibold text-slate-500">부가세</p>
+              <p id="mgVatOut" class="text-xs sm:text-sm font-extrabold text-slate-800 tracking-tight mt-1">-</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80">
+              <p class="text-[10.5px] font-bold text-emerald-700">최종 순마진</p>
+              <p id="mgMarginOut" class="text-xs sm:text-sm font-extrabold text-emerald-900 tracking-tight mt-1">-</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-2.5">
+            <p class="text-[11.5px] text-slate-600">마진율 <b id="mgRateOut" class="text-slate-900">-</b></p>
+            <span id="mgBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">계산 대기</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">플랫폼 수수료는 예시값이에요. 실제 계약 수수료로 고쳐 쓰세요. 순마진 = 판매가 − 사입원가 − 수수료 − 택배·포장비 − 부가세</p>
         </div>
 
         <!-- 4. 추가 정보 메모 (선택 사항) -->
@@ -3350,6 +3577,605 @@ ${toneGuideline}
     refreshHistoryBadge();
 
     // ─────────────────────────────────────────────
+    // 사진 자르기 · 색감 보정 · 압축 저장 (100% 이 기기 안에서 처리)
+    //  - 업로드한 사진(state.images)을 자르면 상품설명·착샷에도 자른 사진이 쓰인다
+    //  - 색감은 저장할 때만 입혀서 원본 데이터는 보존한다
+    // ─────────────────────────────────────────────
+    (function () {
+      'use strict';
+      const P = (id) => document.getElementById(id);
+      const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+      const full = () => ({ x: 0, y: 0, w: 1, h: 1 });
+      const MAX_SIDE = 1280;
+
+      const RATIOS = [
+        { k: 'free', label: '자유', r: null },
+        { k: '1:1', label: '1:1 정사각', r: 1 },
+        { k: '3:4', label: '3:4 세로', r: 3 / 4 },
+        { k: '4:5', label: '4:5 피드', r: 4 / 5 }
+      ];
+      const PRESETS = [
+        { k: 'none', label: '원본', v: { b: 0, c: 0, s: 0, t: 0 } },
+        { k: 'clean', label: '화이트톤', v: { b: 8, c: 6, s: -6, t: -6 } },
+        { k: 'cafe', label: '카페톤', v: { b: 4, c: 2, s: 8, t: 22 } },
+        { k: 'sharp', label: '선명하게', v: { b: 2, c: 18, s: 14, t: 0 } }
+      ];
+      const QUALITY = [
+        { k: 'jpeg-85', label: 'JPG 85% (권장)', type: 'image/jpeg', q: 0.85, ext: 'jpg' },
+        { k: 'jpeg-70', label: 'JPG 70% (가벼움)', type: 'image/jpeg', q: 0.70, ext: 'jpg' },
+        { k: 'webp-85', label: 'WebP 85%', type: 'image/webp', q: 0.85, ext: 'webp' },
+        { k: 'webp-70', label: 'WebP 70%', type: 'image/webp', q: 0.70, ext: 'webp' }
+      ];
+
+      const st = {
+        items: [], activeId: null, ratio: 'free', quality: 'jpeg-85',
+        adj: { b: 0, c: 0, s: 0, t: 0 }, box: full(), drag: null, ready: false, busy: false
+      };
+
+      const cur = () => st.items.find(x => x.id === st.activeId) || null;
+
+      function loadImg(src) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('사진을 열지 못했습니다.'));
+          im.src = src;
+        });
+      }
+
+      /* 색감 (밝기/대비/채도/색온도) */
+      function adjustPixels(ctx, W, H, adj) {
+        const a = adj || st.adj;
+        if (!a.b && !a.c && !a.s && !a.t) return;
+        let img;
+        try { img = ctx.getImageData(0, 0, W, H); } catch (e) { return; }
+        const d = img.data;
+        const map = new Uint8ClampedArray(256);
+        const cb = 1 + a.c / 100;
+        for (let i = 0; i < 256; i++) { let v = i + a.b * 1.9; map[i] = (v - 128) * cb + 128; }
+        const sat = 1 + a.s / 100;
+        const tr = a.t * 0.85, tb = -a.t * 0.85;
+        for (let i = 0; i < d.length; i += 4) {
+          let r = map[d[i]], g = map[d[i + 1]], b = map[d[i + 2]];
+          if (a.s) {
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = gray + (r - gray) * sat; g = gray + (g - gray) * sat; b = gray + (b - gray) * sat;
+          }
+          if (a.t) { r += tr; b += tb; }
+          d[i] = r; d[i + 1] = g; d[i + 2] = b;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      /* ── 업로드 사진과 동기화 ── */
+      function syncItems() {
+        const imgs = state.images || [];
+        st.items = st.items.filter(it => imgs.some(im => im.id === it.id));
+        imgs.forEach(im => {
+          if (!st.items.some(it => it.id === im.id)) {
+            const it = { id: im.id, img: null, crop: full(), origUrl: im.previewUrl };
+            st.items.push(it);
+            loadImg(im.previewUrl).then(img => {
+              it.img = img;
+              if (st.activeId === it.id) { renderThumbs(); fitBox(); draw(); }
+            }).catch(() => {});
+          }
+        });
+        const has = st.items.length > 0;
+        P('ptoolEmpty').classList.toggle('hidden', has);
+        P('ptoolBody').classList.toggle('hidden', !has);
+        if (!has) return;
+        if (!st.activeId || !st.items.some(it => it.id === st.activeId)) st.activeId = st.items[0].id;
+        renderThumbs();
+        fitBox();
+        draw();
+      }
+
+      function renderThumbs() {
+        const el = P('ptoolThumbs');
+        if (!el) return;
+        el.innerHTML = '';
+        st.items.forEach((it, i) => {
+          const im = state.images.find(x => x.id === it.id);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pt-thumb' + (it.id === st.activeId ? ' is-active' : '');
+          b.setAttribute('aria-label', '사진 ' + (i + 1) + ' 선택');
+          const imEl = document.createElement('img');
+          imEl.src = im ? im.previewUrl : '';
+          imEl.alt = '';
+          b.appendChild(imEl);
+          b.addEventListener('click', () => selectItem(it.id));
+          el.appendChild(b);
+        });
+      }
+
+      function selectItem(id) {
+        st.activeId = id;
+        st.box = full();
+        renderThumbs();
+        fitBox();
+        draw();
+      }
+
+      /* ── 그리기 ── */
+      function baseSize() {
+        const it = cur();
+        if (!it || !it.img) return null;
+        const cw = it.img.naturalWidth * it.crop.w;
+        const ch = it.img.naturalHeight * it.crop.h;
+        return { cw, ch, ar: cw / ch };
+      }
+
+      function dispSize() {
+        const stage = P('ptoolStage');
+        const bs = baseSize();
+        if (!stage || !bs) return { w: 1, h: 1 };
+        let W = Math.floor((stage.clientWidth || 0) - 16);
+        if (W < 80) W = 300;
+        let H = W / bs.ar;
+        const maxH = Math.min(window.innerHeight * 0.5, 460);
+        if (H > maxH) { H = maxH; W = H * bs.ar; }
+        return { w: Math.round(W), h: Math.round(H) };
+      }
+
+      function draw() {
+        const it = cur();
+        const cv = P('ptoolCanvas');
+        if (!it || !it.img || !cv) return;
+        const d = dispSize();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.style.width = d.w + 'px';
+        cv.style.height = d.h + 'px';
+        cv.width = Math.max(1, Math.round(d.w * dpr));
+        cv.height = Math.max(1, Math.round(d.h * dpr));
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(it.img,
+          it.img.naturalWidth * it.crop.x, it.img.naturalHeight * it.crop.y,
+          it.img.naturalWidth * it.crop.w, it.img.naturalHeight * it.crop.h,
+          0, 0, cv.width, cv.height);
+        adjustPixels(ctx, cv.width, cv.height);
+        placeBox(d);
+      }
+
+      let raf = 0;
+      function redraw() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; draw(); });
+      }
+
+      function placeBox(d) {
+        const box = P('ptoolCrop');
+        if (!box) return;
+        d = d || dispSize();
+        box.style.left = Math.round(st.box.x * d.w) + 'px';
+        box.style.top = Math.round(st.box.y * d.h) + 'px';
+        box.style.width = Math.round(st.box.w * d.w) + 'px';
+        box.style.height = Math.round(st.box.h * d.h) + 'px';
+      }
+
+      function currentRatio() {
+        const r = RATIOS.find(x => x.k === st.ratio);
+        return r ? r.r : null;
+      }
+
+      function fitBox() {
+        const r = currentRatio();
+        const bs = baseSize();
+        if (!r || !bs) { st.box = full(); placeBox(); return; }
+        const k = r / bs.ar;
+        let w, h;
+        if (k >= 1) { w = 1; h = 1 / k; } else { h = 1; w = k; }
+        st.box = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
+        placeBox();
+      }
+
+      /* ── 자르기 박스 조작 ── */
+      function onDown(e) {
+        if (!cur()) return;
+        const mode = (e.target && e.target.dataset && e.target.dataset.h) || 'move';
+        st.drag = { mode, x: e.clientX, y: e.clientY, box: { ...st.box }, d: dispSize(), ar: (baseSize() || {}).ar || 1 };
+        try { e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      }
+
+      function onMove(e) {
+        const g = st.drag;
+        if (!g) return;
+        const dx = (e.clientX - g.x) / g.d.w;
+        const dy = (e.clientY - g.y) / g.d.h;
+        const b = { ...g.box };
+        const min = 0.06;
+        const r = currentRatio();
+        const k = r ? r / g.ar : 0;
+        if (g.mode === 'move') {
+          b.x = clamp(g.box.x + dx, 0, 1 - g.box.w);
+          b.y = clamp(g.box.y + dy, 0, 1 - g.box.h);
+        } else {
+          const west = g.mode.indexOf('w') >= 0;
+          const north = g.mode.indexOf('n') >= 0;
+          const right = b.x + b.w;
+          const bottom = b.y + b.h;
+          if (west) { b.x = clamp(g.box.x + dx, 0, right - min); b.w = right - b.x; }
+          else { b.w = clamp(g.box.w + dx, min, 1 - b.x); }
+          if (r) {
+            b.h = b.w / k;
+            if (b.h > 1) { b.h = 1; b.w = b.h * k; }
+            b.y = north ? bottom - b.h : g.box.y;
+            b.y = clamp(b.y, 0, 1 - b.h);
+            if (b.x + b.w > 1) { b.w = 1 - b.x; b.h = b.w / k; }
+          } else {
+            if (north) { b.y = clamp(g.box.y + dy, 0, bottom - min); b.h = bottom - b.y; }
+            else { b.h = clamp(g.box.h + dy, min, 1 - b.y); }
+          }
+        }
+        st.box = b;
+        placeBox();
+      }
+
+      const onUp = () => { st.drag = null; };
+
+      /* ── 렌더 · 저장 ── */
+      function renderCanvas(it, crop, maxSide, adj) {
+        const iw = it.img.naturalWidth, ih = it.img.naturalHeight;
+        const sw = iw * crop.w, sh = ih * crop.h;
+        const sc = Math.min(1, (maxSide || MAX_SIDE) / Math.max(sw, sh));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw * sc));
+        c.height = Math.max(1, Math.round(sh * sc));
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(it.img, iw * crop.x, ih * crop.y, sw, sh, 0, 0, c.width, c.height);
+        adjustPixels(ctx, c.width, c.height, adj);
+        return c;
+      }
+
+      function applyCrop() {
+        const it = cur();
+        if (!it || !it.img) return;
+        const b = st.box;
+        if (b.x < 0.001 && b.y < 0.001 && b.w > 0.999 && b.h > 0.999) {
+          showToast('자를 영역을 먼저 잡아 주세요.');
+          return;
+        }
+        const crop = {
+          x: it.crop.x + b.x * it.crop.w, y: it.crop.y + b.y * it.crop.h,
+          w: it.crop.w * b.w, h: it.crop.h * b.h
+        };
+        const c = renderCanvas(it, crop, MAX_SIDE, { b: 0, c: 0, s: 0, t: 0 });
+        const url = c.toDataURL('image/jpeg', 0.9);
+        const idx = state.images.findIndex(im => im.id === it.id);
+        if (idx >= 0) {
+          state.images[idx] = { ...state.images[idx], base64: url.split(',')[1], mimeType: 'image/jpeg', previewUrl: url };
+          renderPreviews();
+        }
+        loadImg(url).then(img => {
+          it.img = img;
+          it.crop = full();
+          st.box = full();
+          fitBox();
+          draw();
+        }).catch(() => {});
+        document.dispatchEvent(new CustomEvent('moapick:photos'));
+        showToast('잘랐습니다. 상품설명·착샷에도 자른 사진이 쓰여요.', 'success');
+      }
+
+      function undoOriginal() {
+        const it = cur();
+        if (!it) return;
+        const idx = state.images.findIndex(im => im.id === it.id);
+        if (idx >= 0 && it.origUrl) {
+          state.images[idx] = { ...state.images[idx], base64: it.origUrl.split(',')[1], mimeType: 'image/jpeg', previewUrl: it.origUrl };
+          renderPreviews();
+        }
+        loadImg(it.origUrl).then(img => {
+          it.img = img; it.crop = full(); st.box = full();
+          st.adj = { b: 0, c: 0, s: 0, t: 0 };
+          syncAdjustUI(); markPreset('none');
+          fitBox(); draw(); renderThumbs();
+        }).catch(() => {});
+        document.dispatchEvent(new CustomEvent('moapick:photos'));
+        showToast('이 사진을 처음 올린 상태로 되돌렸습니다.');
+      }
+
+      const quality = () => QUALITY.find(q => q.k === st.quality) || QUALITY[0];
+
+      function toBlob(c, type, q) {
+        return new Promise((resolve, reject) => {
+          c.toBlob(b => {
+            if (!b) { reject(new Error('파일을 만들지 못했습니다.')); return; }
+            if (type === 'image/webp' && b.type !== 'image/webp') {
+              c.toBlob(b2 => resolve(b2 || b), 'image/jpeg', q);
+              return;
+            }
+            resolve(b);
+          }, type, q);
+        });
+      }
+
+      async function exportItem(it) {
+        const q = quality();
+        const c = renderCanvas(it, it.crop, MAX_SIDE, st.adj);
+        const blob = await toBlob(c, q.type, q.q);
+        const real = blob.type || q.type;
+        const ext = real === 'image/webp' ? 'webp' : (real === 'image/png' ? 'png' : 'jpg');
+        return { blob, ext, w: c.width, h: c.height };
+      }
+
+      function stamp() {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+      }
+
+      function download(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 20000);
+      }
+
+      const fname = (it, ext, i) => `MOAPICK_${st.items.length > 1 ? (i + 1) + '_' : ''}${stamp()}.${ext}`;
+
+      async function saveActive() {
+        const it = cur();
+        if (!it || st.busy) return;
+        st.busy = true;
+        try {
+          const out = await exportItem(it);
+          download(out.blob, fname(it, out.ext, st.items.indexOf(it)));
+          showToast(`${out.w}×${out.h} · ${Math.round(out.blob.size / 1024)}KB로 저장했습니다.`, 'success');
+        } catch (e) { showToast(e.message || '저장하지 못했습니다.', 'error'); }
+        finally { st.busy = false; }
+      }
+
+      async function saveAll() {
+        if (!st.items.length || st.busy) return;
+        st.busy = true;
+        let total = 0;
+        try {
+          for (let i = 0; i < st.items.length; i++) {
+            const out = await exportItem(st.items[i]);
+            total += out.blob.size;
+            download(out.blob, fname(st.items[i], out.ext, i));
+            await new Promise(r => setTimeout(r, 420));
+          }
+          showToast(`${st.items.length}장 저장을 시작했습니다 · 합계 ${Math.round(total / 1024)}KB`, 'success');
+        } catch (e) { showToast(e.message || '저장하지 못했습니다.', 'error'); }
+        finally { st.busy = false; }
+      }
+
+      async function shareActive() {
+        const it = cur();
+        if (!it) return;
+        try {
+          const out = await exportItem(it);
+          const file = new File([out.blob], `MOAPICK_${stamp()}.${out.ext}`, { type: out.blob.type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: '모아픽 사진' });
+          } else {
+            download(out.blob, fname(it, out.ext, st.items.indexOf(it)));
+            showToast('이 브라우저는 바로 공유가 안 되어 저장으로 대신했습니다.');
+          }
+        } catch (e) { if (e && e.name === 'AbortError') return; showToast(e.message || '공유하지 못했습니다.', 'error'); }
+      }
+
+      /* ── 보정 UI ── */
+      function markPreset(k) {
+        P('ptoolPresetChips').querySelectorAll('[data-k]').forEach(c => {
+          c.classList.toggle('is-active', c.dataset.k === k);
+          c.setAttribute('aria-checked', c.dataset.k === k ? 'true' : 'false');
+        });
+      }
+
+      function setPreset(k, silent) {
+        const p = PRESETS.find(x => x.k === k);
+        if (!p) return;
+        st.adj = { ...p.v };
+        syncAdjustUI();
+        markPreset(k);
+        redraw();
+        if (!silent) showToast(p.label + ' 적용');
+      }
+
+      function syncAdjustUI() {
+        [['ptoolBright', 'b', 'ptoolBrightOut'], ['ptoolContrast', 'c', 'ptoolContrastOut'],
+         ['ptoolSat', 's', 'ptoolSatOut'], ['ptoolTemp', 't', 'ptoolTempOut']].forEach(([id, key, out]) => {
+          const el = P(id), o = P(out);
+          if (!el) return;
+          el.value = st.adj[key];
+          if (o) o.textContent = st.adj[key] > 0 ? '+' + st.adj[key] : String(st.adj[key]);
+        });
+      }
+
+      function bind() {
+        if (!P('photoToolsCard') || st.ready) return;
+        st.ready = true;
+
+        const chip = (label, k, active, swatch) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.k = k;
+          b.className = 'pt-chip' + (active ? ' is-active' : '');
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', active ? 'true' : 'false');
+          if (swatch) {
+            const s = document.createElement('span');
+            s.className = 'sw';
+            s.style.background = swatch;
+            b.appendChild(s);
+          }
+          b.appendChild(document.createTextNode(label));
+          return b;
+        };
+
+        const rEl = P('ptoolRatioChips');
+        RATIOS.forEach(r => {
+          const b = chip(r.label, r.k, r.k === st.ratio, null);
+          b.addEventListener('click', () => {
+            st.ratio = r.k;
+            rEl.querySelectorAll('[data-k]').forEach(x => {
+              x.classList.toggle('is-active', x === b);
+              x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+            });
+            fitBox();
+          });
+          rEl.appendChild(b);
+        });
+
+        const pEl = P('ptoolPresetChips');
+        PRESETS.forEach(p => {
+          const b = chip(p.label, p.k, p.k === 'none', null);
+          b.addEventListener('click', () => setPreset(p.k));
+          pEl.appendChild(b);
+        });
+
+        const qSel = P('ptoolQuality');
+        QUALITY.forEach(q => {
+          const o = document.createElement('option');
+          o.value = q.k; o.textContent = q.label;
+          qSel.appendChild(o);
+        });
+        qSel.value = st.quality;
+        qSel.addEventListener('change', () => { st.quality = qSel.value; });
+
+        [['ptoolBright', 'b'], ['ptoolContrast', 'c'], ['ptoolSat', 's'], ['ptoolTemp', 't']].forEach(([id, key]) => {
+          const el = P(id);
+          el.addEventListener('input', () => {
+            st.adj[key] = Number(el.value);
+            syncAdjustUI();
+            if (st.adj.b === 0 && st.adj.c === 0 && st.adj.s === 0 && st.adj.t === 0) markPreset('none');
+            else pEl.querySelectorAll('.is-active').forEach(x => x.classList.remove('is-active'));
+            redraw();
+          });
+        });
+
+        P('ptoolApplyCrop').addEventListener('click', applyCrop);
+        P('ptoolResetBox').addEventListener('click', () => { st.box = full(); fitBox(); placeBox(); });
+        P('ptoolResetTone').addEventListener('click', () => setPreset('none'));
+        P('ptoolUndo').addEventListener('click', undoOriginal);
+        P('ptoolSave').addEventListener('click', saveActive);
+        P('ptoolSaveAll').addEventListener('click', saveAll);
+        P('ptoolShare').addEventListener('click', () => shareActive());
+
+        const crop = P('ptoolCrop');
+        crop.addEventListener('pointerdown', onDown);
+        crop.querySelectorAll('[data-h]').forEach(h => h.addEventListener('pointerdown', onDown));
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+
+        let rt = 0;
+        window.addEventListener('resize', () => {
+          clearTimeout(rt);
+          rt = setTimeout(() => { if (st.items.length) draw(); }, 120);
+        });
+
+        // 사진이 추가·삭제되면 목록 동기화
+        const badge = P('imageCountBadge');
+        if (badge && window.MutationObserver) {
+          new MutationObserver(() => syncItems()).observe(badge, { childList: true, characterData: true, subtree: true });
+        }
+        P('photoToolsCard').addEventListener('toggle', () => {
+          if (P('photoToolsCard').open) setTimeout(syncItems, 30);
+        });
+
+        syncAdjustUI();
+        syncItems();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+      else bind();
+    })();
+
+    // ─────────────────────────────────────────────
+    // 의류 마진 계산기 (판매가 → 수수료·부가세·순마진)
+    // ─────────────────────────────────────────────
+    (function () {
+      'use strict';
+      const P = (id) => document.getElementById(id);
+      if (!P('mgPrice')) return;
+
+      const FEES = { custom: null, ably: 19.8, zigzag: 12.6, smartstore: 8.0, musinsa: 30.0, own: 3.5 };
+      const priceEl = P('mgPrice'), costEl = P('mgCost'), feeEl = P('mgFee'),
+        shipEl = P('mgShip'), vatEl = P('mgVat'), platformEl = P('mgPlatform'),
+        feeOut = P('mgFeeOut'), vatOut = P('mgVatOut'), marginOut = P('mgMarginOut'),
+        rateOut = P('mgRateOut'), badge = P('mgBadge');
+
+      const kw = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+      const num = (v) => { const n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; };
+
+      function calc() {
+        const p = num(priceEl.value);
+        if (!p) {
+          feeOut.textContent = '-';
+          vatOut.textContent = '-';
+          marginOut.textContent = '-';
+          rateOut.textContent = '-';
+          badge.textContent = '계산 대기';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500';
+          return;
+        }
+        const cost = num(costEl.value);
+        const feeRate = Math.min(100, num(feeEl.value));
+        const ship = num(shipEl.value);
+        const feeAmt = Math.round(p * feeRate / 100);
+        const vat = vatEl.checked ? Math.round(p / 11) : 0;
+        const margin = p - cost - feeAmt - ship - vat;
+        const rate = (margin / p) * 100;
+
+        feeOut.textContent = kw(feeAmt);
+        vatOut.textContent = vat ? kw(vat) : '0원';
+        marginOut.textContent = kw(margin);
+        marginOut.className = 'text-xs sm:text-sm font-extrabold tracking-tight mt-1 ' + (margin < 0 ? 'text-rose-600' : 'text-emerald-900');
+        rateOut.textContent = rate.toFixed(1) + '%';
+        rateOut.className = 'text-slate-900 ' + (margin < 0 ? 'text-rose-600' : '');
+
+        if (margin < 0) {
+          badge.textContent = '적자';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200';
+        } else if (rate < 15) {
+          badge.textContent = '주의';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200';
+        } else {
+          badge.textContent = '양호';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      }
+
+      [priceEl, costEl, feeEl, shipEl].forEach(el => {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      vatEl.addEventListener('change', calc);
+
+      platformEl.addEventListener('change', () => {
+        const v = FEES[platformEl.value];
+        if (v !== null && v !== undefined) { feeEl.value = v; calc(); }
+      });
+
+      P('mgFromRetail').addEventListener('click', () => {
+        const v = state.pricing && state.pricing.retailPrice;
+        if (!v) { showToast('위에서 중국 원가(위안)를 먼저 입력해 주세요.', 'error'); return; }
+        priceEl.value = v;
+        calc();
+        showToast('소매가 ' + kw(v) + '를 판매가로 넣었습니다.', 'success');
+      });
+      P('mgFromCny').addEventListener('click', () => {
+        const v = state.pricing && state.pricing.krwCost;
+        if (!v) { showToast('위에서 중국 원가(위안)를 먼저 입력해 주세요.', 'error'); return; }
+        costEl.value = v;
+        calc();
+        showToast('한국 원가 ' + kw(v) + '를 사입원가로 넣었습니다.', 'success');
+      });
+
+      calc();
+    })();
+
+    // ─────────────────────────────────────────────
     // AI 착샷 · 상세컷 스튜디오
     //  - 올린 대표 사진으로 4종 컷(원목 행거샷/스튜디오 코디컷/카페 야외컷/디테일 클로즈업) + 4종 세트
     //  - 고정 모델 얼굴은 이 기기 브라우저(localStorage)에만 저장. 공개 저장소·서버에 인물 사진 없음
@@ -3365,10 +4191,49 @@ ${toneGuideline}
         { k: 'hanger', emoji: '🪵', label: '원목 행거샷', short: '행거', desc: '오프화이트 벽 + 원목 옷걸이', usesModel: false, ratio: '4:5' },
         { k: 'studio', emoji: '🏷️', label: '스튜디오 코디컷', short: '스튜디오', desc: '밝은 자연광 스튜디오 착샷', usesModel: true, ratio: '3:4' },
         { k: 'cafe', emoji: '☕', label: '카페 야외컷', short: '카페', desc: '서울 카페 테라스 착용 컷', usesModel: true, ratio: '3:4' },
-        { k: 'detail', emoji: '🔍', label: '디테일 클로즈업', short: '디테일', desc: '목~허벅지 반신, 원단 강조', usesModel: false, ratio: '3:4' }
+        { k: 'detail', emoji: '🔍', label: '디테일 클로즈업', short: '디테일', desc: '목~허벅지 반신, 원단 강조', usesModel: false, ratio: '3:4' },
+        { k: 'fabric', emoji: '🧵', label: '원단·디테일 4컷', short: '원단', desc: '원단 질감·스티치·단추·마감 2×2', usesModel: false, ratio: '1:1' }
       ];
       const SHOOT_BATCH = ['hanger', 'studio', 'cafe', 'detail'];
       const POSE = 'upright relaxed posture, straight neck alignment, shoulders relaxed back, chin slightly tucked, no forward head posture, natural candid fashion model stance, gentle relaxed smile';
+
+      const SHOOT_COLORS = {
+        black: { label: '블랙', hex: '#111111', en: 'black (#111111)' },
+        ivory: { label: '아이보리', hex: '#F2EBDD', en: 'ivory off-white (#F2EBDD)' },
+        beige: { label: '베이지', hex: '#D8C3A5', en: 'light beige (#D8C3A5)' },
+        sky: { label: '소라', hex: '#A9C8E8', en: 'sky blue (#A9C8E8)' },
+        gray: { label: '그레이', hex: '#9A9A9A', en: 'medium grey (#9A9A9A)' },
+        charcoal: { label: '차콜', hex: '#3D3D3D', en: 'charcoal grey (#3D3D3D)' },
+        brown: { label: '브라운', hex: '#6B4A33', en: 'chocolate brown (#6B4A33)' },
+        burgundy: { label: '버건디', hex: '#6D2436', en: 'burgundy (#6D2436)' }
+      };
+      const SHOOT_BACKDROPS = {
+        auto: { label: '원본 유지', en: '' },
+        white: { label: '화이트 호리존', en: 'a clean seamless pure-white cyclorama studio backdrop with soft even light and no props' },
+        cafe: { label: '감성 카페 야외', en: 'a warm sunlit cafe terrace in the afternoon with softly blurred plants, windows and street behind' },
+        street: { label: '도심 룩북 거리', en: 'a clean modern Seoul street with softly blurred storefronts and natural daylight' },
+        wood: { label: '미니멀 우드 쇼룸', en: 'a minimal showroom with light oak wood wall panels, warm grey floor and soft window light' }
+      };
+      const SHOOT_OPTS_KEY = 'moapick_shoot_opts';
+      const shootOpts = Object.assign({ color: 'auto', colorCustom: '', bg: 'auto', note: '' }, (() => {
+        try { return JSON.parse(localStorage.getItem(SHOOT_OPTS_KEY) || '{}') || {}; } catch (e) { return {}; }
+      })());
+      function saveShootOpts() {
+        try { localStorage.setItem(SHOOT_OPTS_KEY, JSON.stringify(shootOpts)); } catch (e) {}
+      }
+      function shootColorName() {
+        if (!shootOpts.color || shootOpts.color === 'auto') return '';
+        if (shootOpts.color === 'custom') return String(shootOpts.colorCustom || '').trim();
+        return (SHOOT_COLORS[shootOpts.color] && SHOOT_COLORS[shootOpts.color].en) || '';
+      }
+      function shootBackdrop() {
+        if (!shootOpts.bg || shootOpts.bg === 'auto') return '';
+        return (SHOOT_BACKDROPS[shootOpts.bg] && SHOOT_BACKDROPS[shootOpts.bg].en) || '';
+      }
+      function shootNoteBlock() {
+        const n = String(shootOpts.note || '').trim();
+        return n ? ['', 'SHOP OWNER NOTE — apply this while still following every rule above', '- ' + n].join('\n') : '';
+      }
 
       const shootState = { sel: 'hanger', srcIndex: 0, results: [], busy: false, faceImg: null };
 
@@ -3473,6 +4338,16 @@ ${toneGuideline}
         '- Same sleeve length, hem shape and silhouette. Do not redesign, restyle, recolor, shorten, lengthen, slim or widen anything.',
         '- Only the setting, pose and framing may change.'
       ].join('\n');
+      function keepBlock(colorEn) {
+        if (!colorEn) return KEEP;
+        return [
+          'KEEP THE GARMENT DESIGN, SILHOUETTE AND MATERIAL EXACTLY',
+          '- Same fabric texture and sheen, same knit / quilting / print pattern and its alignment (recolor the pattern with the new colour, do not delete it).',
+          '- Every button, zipper and pull, drawstring and cord stopper, ribbon tie, pocket, seam, trim, label and proportion stays identical.',
+          '- Same sleeve length, hem shape and silhouette. Do not redesign, restyle, shorten, lengthen, slim or widen anything.',
+          '- Only the colour, setting, pose and framing may change.'
+        ].join('\n');
+      }
       const CLEAN = [
         'OUTPUT RULES',
         '- One single photograph. No collage, no split image, no side-by-side panels, no border, no grid.',
@@ -3480,8 +4355,46 @@ ${toneGuideline}
         '- Realistic Korean online-boutique e-commerce photography, natural skin texture, sharp focus.'
       ].join('\n');
 
-      function buildPrompt(style, hasFace) {
+      function buildPrompt(style, hasFace, o) {
+        o = o || {};
+        const color = shootColorName();
+        const bg = shootBackdrop();
         const lines = ["You are a Korean women's fashion e-commerce photographer and retoucher."];
+
+        if (color) {
+          lines.push(
+            '',
+            'COLOURWAY CHANGE — the shop owner sells this same design in another colour.',
+            '- Reproduce the garment in ' + color + ', applied evenly to every visible part: body, sleeves, ribbing, collar, hood, lining, drawstrings and stitching thread where they match the body.',
+            '- The colour must look like real dyed fabric under the scene\'s light — not a flat paint fill, and never a colour cast over the background or the model.'
+          );
+        }
+
+        if (style === 'fabric') {
+          lines.push(
+            '',
+            'TASK',
+            'Create ONE square image that is a clean 2x2 grid of four macro close-up photographs of the exact garment in the uploaded photo — a fabric-and-detail sheet for a product page.',
+            '- Panel 1 (top-left): extreme close-up of the fabric weave / knit / quilting texture, raking side light showing the surface and thickness.',
+            '- Panel 2 (top-right): stitching and seam finishing, tidy topstitch lines and edge quality, taken at an angle.',
+            '- Panel 3 (bottom-left): the garment\'s hardware or focal detail — button, zipper and pull, drawstring and cord stopper, ribbon or buckle — sharp macro.',
+            '- Panel 4 (bottom-right): hem / cuff / neckline finishing and any woven label, soft daylight.',
+            '- All four panels show the same garment and the same colour, on a consistent warm off-white surface (#FAF8F4) with matched lighting.',
+            '- Thin clean white gutters (about 8px) between the four panels, equal panel sizes, no outer border.',
+            '',
+            'REMOVE',
+            '- People, hands, mannequins and other garments. No numbers, no captions, no watermark.',
+            '',
+            keepBlock(color),
+            '',
+            'OUTPUT',
+            '- One square 1:1 image with the 2x2 grid filling the frame.',
+            '- Real photographs, not illustrations. Sharp macro focus, accurate colour, no text.',
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
         if (style === 'hanger') {
           lines.push(
             '',
@@ -3489,17 +4402,20 @@ ${toneGuideline}
             'Re-shoot the garment in the uploaded photo as a clean studio "hanger shot" a buyer can use in a line sheet.',
             '- The garment hangs straight down from one natural light oak wooden shirt hanger, seen from the exact front, centered, fully inside the frame with generous margins.',
             '- The hanger\'s metal hook is visible above the neckline; the hanger shoulders are hidden behind the garment.',
-            '- Background: flat seamless pure white (#FFFFFF) studio backdrop, no gradient banding, no props, no floor line.',
+            bg
+              ? '- Background: ' + bg + ', kept softly out of focus so the garment stays the hero.'
+              : '- Background: flat seamless pure white (#FFFFFF) studio backdrop, no gradient banding, no props, no floor line.',
             '- Lighting: soft and even from the upper left, with a faint soft contact shadow behind the garment and no blown highlights.',
             '',
             'REMOVE',
             '- People, hands, mannequins, other garments, racks, furniture, background clutter.',
             '',
-            KEEP,
+            keepBlock(color),
             '',
             'OUTPUT',
             '- One vertical 4:5 product photo, the garment filling about 70% of the frame width.',
-            CLEAN
+            CLEAN,
+            shootNoteBlock()
           );
           return lines.join('\n');
         }
@@ -3521,22 +4437,23 @@ ${toneGuideline}
             'A close-up worn detail shot of the exact garment in the photo, framed from the neck down to mid-thigh. The face is mostly or fully out of frame — do not invent a face close-up.',
             '- The garment is worn by a woman with a natural figure, showing how it really drapes.',
             '- Emphasize fabric texture and details: quilting lines, knit structure, zipper, buttons, drawstrings and cord stoppers, ribbon ties, pockets, stitching and finish.',
-            '- Soft bright studio light from the side, warm off-white background, shallow depth of field.',
+            '- Soft bright studio light from the side, ' + (bg || 'warm off-white background') + ', shallow depth of field.',
             '- POSTURE: ' + POSE + '. Shoulders relaxed, body upright, no leaning.',
             '',
             'REMOVE',
             '- Other garments, racks, cluttered store background, price tags with readable text.',
             '',
-            KEEP,
+            keepBlock(color),
             '',
-            CLEAN
+            CLEAN,
+            shootNoteBlock()
           );
           return lines.join('\n');
         }
 
-        const scene = style === 'cafe'
+        const scene = bg || (style === 'cafe'
           ? 'a sunlit Seoul cafe terrace in the afternoon, warm natural daylight, softly blurred cafe facade, plants and street behind her, editorial lifestyle mood'
-          : 'a bright minimalist Seoul daylight studio, seamless warm off-white wall, soft diffused window light from the side, subtle floor shadow, shallow depth of field';
+          : 'a bright minimalist Seoul daylight studio, seamless warm off-white wall, soft diffused window light from the side, subtle floor shadow, shallow depth of field');
 
         lines.push(
           '',
@@ -3550,9 +4467,10 @@ ${toneGuideline}
           'REMOVE',
           '- Other people, other garments, hangers, racks, cluttered backgrounds, readable brand text.',
           '',
-          KEEP,
+          keepBlock(color),
           '',
-          CLEAN
+          CLEAN,
+          shootNoteBlock()
         );
         return lines.join('\n');
       }
@@ -3620,13 +4538,13 @@ ${toneGuideline}
         const st = SHOOT_STYLES.find(s => s.k === styleKey);
         const useFace = !!shootState.faceImg && st.usesModel;
         const ref = useFace ? composeRef(shootState.faceImg, garmentImg) : downscale(garmentImg, 1536);
-        const ratio = styleKey === 'hanger' ? '4:5' : '3:4';
+        const ratio = styleKey === 'hanger' ? '4:5' : (styleKey === 'fabric' ? '1:1' : '3:4');
         const base = {
           contents: [{
             role: 'user',
             parts: [
               { inlineData: { mimeType: 'image/jpeg', data: toB64(ref) } },
-              { text: buildPrompt(styleKey, useFace) }
+              { text: buildPrompt(styleKey, useFace, shootOpts) }
             ]
           }],
           generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: '2K' } }
@@ -3754,7 +4672,11 @@ ${toneGuideline}
         const st = SHOOT_STYLES.find(s => s.k === k);
         const hint = $('shootHint');
         if (!st.usesModel) {
-          hint.textContent = k === 'hanger' ? '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.' : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.';
+          hint.textContent = k === 'hanger'
+            ? '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.'
+            : (k === 'fabric'
+              ? '원단 질감·스티치·단추·마감을 2×2 네 칸으로 담아요. 얼굴은 쓰지 않습니다.'
+              : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.');
         } else if (readFace()) {
           hint.textContent = '등록한 고정 모델 얼굴로 만들어요.';
         } else {
@@ -3943,9 +4865,49 @@ ${toneGuideline}
         }
       }
 
+      function renderShootOptions() {
+        const cEl = $('shootColorChips');
+        if (!cEl) return;
+        const colors = [{ k: 'auto', label: '원본색 유지', hex: 'linear-gradient(135deg,#fff 45%,#e9e2d6 46%,#e9e2d6 55%,#fff 56%)' }]
+          .concat(Object.keys(SHOOT_COLORS).map(k => ({ k, label: SHOOT_COLORS[k].label, hex: SHOOT_COLORS[k].hex })));
+        cEl.innerHTML = colors.map(c => `
+          <button type="button" role="radio" data-k="${c.k}" aria-checked="${shootOpts.color === c.k}" class="pt-chip ${shootOpts.color === c.k ? 'is-active' : ''}">
+            <span class="sw" style="background:${c.hex}"></span>${c.label}
+          </button>`).join('');
+        cEl.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+          shootOpts.color = b.dataset.k;
+          if (b.dataset.k !== 'custom') { shootOpts.colorCustom = ''; $('shootColorCustom').value = ''; }
+          saveShootOpts();
+          cEl.querySelectorAll('[data-k]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+        }));
+
+        const cInput = $('shootColorCustom');
+        cInput.value = shootOpts.colorCustom || '';
+        cInput.addEventListener('input', () => {
+          shootOpts.colorCustom = cInput.value.trim();
+          shootOpts.color = shootOpts.colorCustom ? 'custom' : 'auto';
+          saveShootOpts();
+          cEl.querySelectorAll('[data-k]').forEach(x => x.classList.remove('is-active'));
+        });
+
+        const bEl = $('shootBgChips');
+        bEl.innerHTML = Object.keys(SHOOT_BACKDROPS).map(k => `
+          <button type="button" role="radio" data-k="${k}" aria-checked="${shootOpts.bg === k}" class="pt-chip ${shootOpts.bg === k ? 'is-active' : ''}">${SHOOT_BACKDROPS[k].label}</button>`).join('');
+        bEl.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+          shootOpts.bg = b.dataset.k;
+          saveShootOpts();
+          bEl.querySelectorAll('[data-k]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+        }));
+
+        const note = $('shootNote');
+        note.value = shootOpts.note || '';
+        note.addEventListener('input', () => { shootOpts.note = note.value; saveShootOpts(); });
+      }
+
       function bind() {
         if (!$('shootStudioCard')) return;
         renderStyles();
+        renderShootOptions();
         renderFace();
         loadFaceImage();
         refreshSource();
@@ -4017,9 +4979,12 @@ ${toneGuideline}
         }
         window.addEventListener('focus', refreshSource);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSource(); });
+        document.addEventListener('moapick:photos', () => refreshSource());
 
         if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
       }
+
+      window.__MOAPICK_SHOOT__ = { SHOOT_STYLES, buildPrompt, generateOne, opts: shootOpts };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
       else bind();
