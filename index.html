@@ -484,6 +484,7 @@
                 <p class="text-[11px] font-bold text-slate-700 mb-1.5">아쉬운 부분 콕 수정</p>
                 <textarea id="shootNote" rows="2" placeholder="예: 소매 조금 더 자연스럽게 / 배경 더 밝게 / 바지 핏 살짝 와이드하게" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-800 placeholder:text-slate-400 resize-none"></textarea>
                 <p class="text-[10px] text-slate-400 mt-1">쓴 내용을 반영해 다시 만들어요. 비워 두면 기본 규칙대로요.</p>
+                <button id="shootNoteRun" type="button" class="mt-1.5 w-full py-2 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">이 지시로 다시 만들기</button>
               </div>
             </div>
 
@@ -4914,6 +4915,7 @@ ${toneGuideline}
         selectStyle(shootState.sel);
 
         $('shootGenerate').addEventListener('click', runOne);
+        $('shootNoteRun').addEventListener('click', runOne);
         $('shootBatch').addEventListener('click', runBatch);
         $('shootSourceCycle').addEventListener('click', () => {
           const n = (state.images || []).length;
