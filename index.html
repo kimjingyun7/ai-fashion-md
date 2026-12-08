@@ -827,6 +827,95 @@
             </div>
           </div>
 
+          <!-- 860px 상세페이지 완성 스튜디오 (사진 1장 + AI 분석 자동 조립) -->
+          <div id="detailStudioCard" class="bg-white rounded-2xl border border-indigo-200/90 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 shrink-0 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+                  <i data-lucide="layout-template" class="w-4 h-4 text-indigo-300"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-white">860px 상세페이지 완성 스튜디오</h3>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">자동 조립</span>
+                  </div>
+                  <p class="text-[11px] text-slate-300 mt-0.5">업로드 사진 1장과 AI 카피로 쇼핑몰 등록용 860px 통이미지를 바로 완성합니다 (원가·도소매가 제외).</p>
+                </div>
+              </div>
+              <button type="button" id="detailGoShootBtn" class="shrink-0 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                <span>AI 착샷·디테일컷 추가</span>
+              </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+              <!-- 템플릿 · 옵션 컨트롤 -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5">
+                  <span class="block text-[11px] font-bold text-slate-600 mb-1.5">템플릿 스타일</span>
+                  <div class="grid grid-cols-3 gap-1.5" id="detailThemeBtns">
+                    <button type="button" data-theme="minimal" class="detail-theme-btn px-2 py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 text-white border-slate-900">모던 미니멀</button>
+                    <button type="button" data-theme="feminine" class="detail-theme-btn px-2 py-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">소프트 페미닌</button>
+                    <button type="button" data-theme="editorial" class="detail-theme-btn px-2 py-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">딥 에디토리얼</button>
+                  </div>
+                </div>
+                <div class="md:col-span-3">
+                  <label for="detailBrandInput" class="block text-[11px] font-bold text-slate-600 mb-1.5">스토어·브랜드명 (선택)</label>
+                  <input id="detailBrandInput" type="text" maxlength="24" placeholder="예: CRUSH" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400" />
+                </div>
+                <div class="md:col-span-4">
+                  <label for="detailSpecInput" class="block text-[11px] font-bold text-slate-600 mb-1.5">추가 스펙 · 혼용률/실측 (선택)</label>
+                  <input id="detailSpecInput" type="text" maxlength="80" placeholder="예: 면 100% · 총장 64 / 가슴 56" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400" />
+                </div>
+              </div>
+
+              <!-- 포함할 사진 선택 & 1장 자동 크롭 옵션 -->
+              <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-800">상세페이지 포함 사진</span>
+                    <span id="detailPhotoCountBadge" class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">0장 선택</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+                    <input id="detailAutoCropChk" type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span>사진 1장일 때 디테일 확대컷 자동 생성</span>
+                  </label>
+                </div>
+                <div id="detailPhotoPicker" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- 미리보기 접기/펼치기 + 다운로드 버튼 -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+                <div class="flex items-center gap-2">
+                  <button type="button" id="detailTogglePreviewBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    <span id="detailTogglePreviewText">미리보기 접기</span>
+                  </button>
+                  <span id="detailCanvasMeta" class="text-[11px] font-medium text-slate-500">860px 규격 준비됨</span>
+                </div>
+                <div class="grid grid-cols-3 sm:flex gap-2">
+                  <button type="button" id="detailDownloadPngBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="image-down" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>PNG 저장</span>
+                  </button>
+                  <button type="button" id="detailDownloadJpgBtn" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                    <span>JPG (10MB↓)</span>
+                  </button>
+                  <button type="button" id="detailDownloadHtmlBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                    <span>HTML 저장</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 860px 상세페이지 라이브 미리보기 -->
+              <div id="detailPreviewWrap" class="rounded-2xl border border-slate-200 bg-slate-100/80 p-2.5 sm:p-4 max-h-[680px] overflow-y-auto">
+                <div id="detailPreviewViewport" class="mx-auto w-full max-w-[540px] rounded-xl overflow-hidden shadow-lg border border-slate-200/80 bg-white"></div>
+              </div>
+            </div>
+          </div>
+
           <!-- 결과 상단: 수입 원가 및 도·소매가 요약 카드 (위안화 입력 시 자동 표시) -->
           <div id="resPriceSummaryCard" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
             <div class="flex items-center justify-between mb-3">
@@ -2153,6 +2242,11 @@ ${toneGuideline}
         btn.addEventListener('click', () => copyToClipboard(tag, `${tag} 복사됨`));
         tagsContainer.appendChild(btn);
       });
+
+      window.__MOAPICK_STATE__ = state;
+      if (window.moapickDetailStudio && typeof window.moapickDetailStudio.refresh === 'function') {
+        window.moapickDetailStudio.refresh();
+      }
     }
 
     // 결과 영역 복사 버튼 이벤트
@@ -4774,6 +4868,7 @@ ${toneGuideline}
           const item = shootState.results[Number(b.dataset.i)];
           if (item) openLightbox(item);
         }));
+        document.dispatchEvent(new CustomEvent('moapick:shoot-updated'));
       }
 
       function openLightbox(item) {
@@ -4986,10 +5081,869 @@ ${toneGuideline}
         if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
       }
 
-      window.__MOAPICK_SHOOT__ = { SHOOT_STYLES, buildPrompt, generateOne, opts: shootOpts };
+      window.__MOAPICK_SHOOT__ = {
+        SHOOT_STYLES,
+        buildPrompt,
+        generateOne,
+        opts: shootOpts,
+        getResults: () => shootState.results.slice()
+      };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
       else bind();
+    })();
+  </script>
+
+  <!-- 860px 상세페이지 완성 스튜디오 모듈 -->
+  <script>
+    (() => {
+      const BRAND_KEY = 'moapick_detail_brand_v1';
+      const THEME_KEY = 'moapick_detail_theme_v1';
+      const W = 860;
+      const FONT = "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+
+      const THEMES = {
+        minimal: {
+          name: '모던 미니멀',
+          bg: '#ffffff',
+          surface: '#f8fafc',
+          surfaceAlt: '#f1f5f9',
+          border: '#e2e8f0',
+          text: '#0f172a',
+          sub: '#475569',
+          muted: '#94a3b8',
+          accent: '#0f172a',
+          accentText: '#ffffff',
+          tagBg: '#f1f5f9',
+          tagText: '#334155',
+          quoteBg: '#f8fafc',
+          quoteBar: '#0f172a'
+        },
+        feminine: {
+          name: '소프트 페미닌',
+          bg: '#fdfbf7',
+          surface: '#f6efe9',
+          surfaceAlt: '#efe4dc',
+          border: '#e7d8ce',
+          text: '#3b2824',
+          sub: '#6f554e',
+          muted: '#a48b83',
+          accent: '#8b5e5a',
+          accentText: '#ffffff',
+          tagBg: '#f3e7e0',
+          tagText: '#6f4843',
+          quoteBg: '#f8f1ec',
+          quoteBar: '#b4827b'
+        },
+        editorial: {
+          name: '딥 에디토리얼',
+          bg: '#141417',
+          surface: '#1d1d22',
+          surfaceAlt: '#26262d',
+          border: '#2f2f38',
+          text: '#f5f2eb',
+          sub: '#c7c1b5',
+          muted: '#868075',
+          accent: '#e5d3b3',
+          accentText: '#141417',
+          tagBg: '#26262d',
+          tagText: '#e5d3b3',
+          quoteBg: '#1d1d22',
+          quoteBar: '#e5d3b3'
+        }
+      };
+
+      const studioState = {
+        theme: localStorage.getItem(THEME_KEY) || 'minimal',
+        brand: localStorage.getItem(BRAND_KEY) ?? 'CRUSH',
+        specText: '',
+        autoCrop: true,
+        excludedIds: new Set(),
+        previewOpen: true,
+        busy: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+      function getAnalysisData() {
+        const st = window.__MOAPICK_STATE__;
+        const titleEl = $('resTitle');
+        const descEl = $('resFullDescription');
+        if (st && st.lastResult) {
+          return {
+            ...st.lastResult,
+            product_title: (titleEl && titleEl.textContent) || st.lastResult.product_title || '의류 신상품',
+            full_description: (descEl && descEl.value) || st.lastResult.full_description || ''
+          };
+        }
+        return null;
+      }
+
+      function getAllPhotos() {
+        const list = [];
+        const st = window.__MOAPICK_STATE__;
+        if (st && Array.isArray(st.images)) {
+          st.images.forEach((img, idx) => {
+            const src = img.previewUrl || (img.base64 ? `data:${img.mimeType || 'image/jpeg'};base64,${img.base64}` : '');
+            if (src) {
+              list.push({ id: `up_${img.id || idx}`, src, label: `상품컷 ${idx + 1}`, kind: 'upload' });
+            }
+          });
+        }
+        if (window.__MOAPICK_SHOOT__ && typeof window.__MOAPICK_SHOOT__.getResults === 'function') {
+          const shoots = window.__MOAPICK_SHOOT__.getResults();
+          shoots.forEach((s, idx) => {
+            if (s && s.url) {
+              list.push({ id: `ai_${idx}_${s.style}`, src: s.url, label: `AI컷 ${idx + 1}`, kind: 'ai' });
+            }
+          });
+        }
+        return list;
+      }
+
+      function getSelectedPhotos() {
+        const all = getAllPhotos();
+        const active = all.filter(p => !studioState.excludedIds.has(p.id));
+        return active.length ? active : all.slice(0, 1);
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('이미지 로드 실패'));
+          im.src = src;
+        });
+      }
+
+      function makeCropDataUrl(img, sxRatio, syRatio, swRatio, shRatio, outW, outH) {
+        const c = document.createElement('canvas');
+        c.width = outW;
+        c.height = outH;
+        const ctx = c.getContext('2d');
+        const sw = Math.max(10, Math.round(img.naturalWidth * swRatio));
+        const sh = Math.max(10, Math.round(img.naturalHeight * shRatio));
+        const sx = Math.max(0, Math.min(img.naturalWidth - sw, Math.round(img.naturalWidth * sxRatio)));
+        const sy = Math.max(0, Math.min(img.naturalHeight - sh, Math.round(img.naturalHeight * syRatio)));
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+
+      async function buildEffectiveImages(selectedPhotos) {
+        if (!selectedPhotos.length) return [];
+        const loaded = [];
+        for (const p of selectedPhotos) {
+          try {
+            const img = await loadImage(p.src);
+            loaded.push({ ...p, img });
+          } catch (_) {}
+        }
+        if (!loaded.length) return [];
+
+        const result = loaded.map(x => ({ src: x.src, img: x.img, caption: x.label, isCrop: false }));
+        if (result.length === 1 && studioState.autoCrop) {
+          const base = result[0].img;
+          const crop1Src = makeCropDataUrl(base, 0.14, 0.08, 0.72, 0.56, 780, 620);
+          const crop2Src = makeCropDataUrl(base, 0.22, 0.28, 0.56, 0.50, 780, 720);
+          try {
+            const [c1, c2] = await Promise.all([loadImage(crop1Src), loadImage(crop2Src)]);
+            result.push({ src: crop1Src, img: c1, caption: 'SILHOUETTE FOCUS', isCrop: true });
+            result.push({ src: crop2Src, img: c2, caption: 'DETAIL & TEXTURE', isCrop: true });
+          } catch (_) {}
+        }
+        return result;
+      }
+
+      function renderPhotoPicker() {
+        const picker = $('detailPhotoPicker');
+        const badge = $('detailPhotoCountBadge');
+        if (!picker) return;
+        const all = getAllPhotos();
+        if (!all.length) {
+          picker.innerHTML = '<span class="text-[11px] text-slate-400">업로드된 사진이 없습니다.</span>';
+          if (badge) badge.textContent = '0장 선택';
+          return;
+        }
+        let selectedCount = 0;
+        picker.innerHTML = all.map((p) => {
+          const active = !studioState.excludedIds.has(p.id);
+          if (active) selectedCount += 1;
+          return `
+            <button type="button" data-pid="${esc(p.id)}" class="detail-photo-chip relative w-14 h-16 rounded-xl overflow-hidden border-2 transition-all ${active ? 'border-indigo-600 ring-2 ring-indigo-500/20' : 'border-slate-200 opacity-45 grayscale'}">
+              <img src="${esc(p.src)}" alt="${esc(p.label)}" class="w-full h-full object-cover" />
+              <span class="absolute inset-x-0 bottom-0 px-1 py-0.5 text-[9px] font-bold text-white text-center truncate ${p.kind === 'ai' ? 'bg-indigo-600/85' : 'bg-slate-900/75'}">${esc(p.label)}</span>
+            </button>`;
+        }).join('');
+        if (badge) badge.textContent = `${selectedCount}장 선택`;
+        picker.querySelectorAll('.detail-photo-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.dataset.pid;
+            if (studioState.excludedIds.has(pid)) studioState.excludedIds.delete(pid);
+            else {
+              const remaining = all.filter(x => x.id !== pid && !studioState.excludedIds.has(x.id));
+              if (!remaining.length) {
+                if (typeof showToast === 'function') showToast('최소 1장의 사진은 포함되어야 합니다.', 'error');
+                return;
+              }
+              studioState.excludedIds.add(pid);
+            }
+            renderPhotoPicker();
+            renderPreview();
+          });
+        });
+      }
+
+      function buildDetailHtmlFragment(data, images, t, forStandalone = false) {
+        const mat = data.material_info || {};
+        const fit = data.fit_and_design || {};
+        const size = data.size_guide || {};
+        const details = Array.isArray(fit.design_details) ? fit.design_details : [];
+        const stylings = Array.isArray(data.styling_tips) ? data.styling_tips : [];
+        const colors = String(data.color || '').split(/[,/·]/).map(s => s.trim()).filter(Boolean);
+        const brand = (studioState.brand || '').trim();
+        const specText = (studioState.specText || '').trim();
+
+        const heroImg = images[0];
+        const extraImgs = images.slice(1);
+        const maxW = forStandalone ? '860px' : '100%';
+        const pad = forStandalone ? '44px' : '22px';
+        const titleSize = forStandalone ? '34px' : '20px';
+        const h2Size = forStandalone ? '24px' : '16px';
+        const bodySize = forStandalone ? '16px' : '12.5px';
+        const smallSize = forStandalone ? '13px' : '11px';
+
+        const firstPara = String(data.full_description || '')
+          .split(/\n+/).map(s => s.trim()).filter(Boolean)[0] || mat.fabric_summary || '';
+
+        return `
+          <div style="width:100%;max-width:${maxW};margin:0 auto;background:${t.bg};color:${t.text};font-family:${FONT};line-height:1.6;box-sizing:border-box;">
+            <!-- HERO -->
+            <div style="padding:${pad};text-align:center;border-bottom:1px solid ${t.border};">
+              <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                ${brand ? `<span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${t.accent};color:${t.accentText};font-size:${smallSize};font-weight:800;letter-spacing:0.08em;">${esc(brand)}</span>` : ''}
+                <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${t.tagBg};color:${t.tagText};font-size:${smallSize};font-weight:700;">${esc(data.category || 'WOMEN APPAREL')}</span>
+              </div>
+              <h1 style="margin:0 0 10px;font-size:${titleSize};font-weight:800;line-height:1.3;letter-spacing:-0.02em;word-break:keep-all;">${esc(data.product_title || '의류 신상품')}</h1>
+              <p style="margin:0 auto 22px;max-width:680px;font-size:${bodySize};color:${t.sub};word-break:keep-all;">${esc(firstPara)}</p>
+              ${heroImg ? `<div style="border-radius:16px;overflow:hidden;border:1px solid ${t.border};background:${t.surface};"><img src="${esc(heroImg.src)}" alt="메인 상품 이미지" style="display:block;width:100%;height:auto;max-height:${forStandalone ? '1040px' : '560px'};object-fit:cover;" /></div>` : ''}
+            </div>
+
+            <!-- COLOR & POINT -->
+            <div style="padding:${pad};border-bottom:1px solid ${t.border};">
+              <div style="font-size:${smallSize};font-weight:800;letter-spacing:0.12em;color:${t.muted};margin-bottom:6px;">CHECK POINT</div>
+              <h2 style="margin:0 0 16px;font-size:${h2Size};font-weight:800;">디자인 & 디테일 포인트</h2>
+              ${colors.length ? `
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+                  ${colors.map(c => `<span style="padding:5px 12px;border-radius:999px;background:${t.surface};border:1px solid ${t.border};font-size:${smallSize};font-weight:700;color:${t.text};">● ${esc(c)}</span>`).join('')}
+                </div>` : ''}
+              <div style="display:grid;gap:10px;">
+                ${details.slice(0, 4).map((d, i) => `
+                  <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:${t.surface};border:1px solid ${t.border};">
+                    <span style="flex-shrink:0;width:22px;height:22px;border-radius:999px;background:${t.accent};color:${t.accentText};font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">0${i + 1}</span>
+                    <span style="font-size:${bodySize};color:${t.text};word-break:keep-all;">${esc(d)}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            ${extraImgs.length ? `
+              <!-- DETAIL GALLERY -->
+              <div style="padding:${pad};border-bottom:1px solid ${t.border};">
+                <div style="font-size:${smallSize};font-weight:800;letter-spacing:0.12em;color:${t.muted};margin-bottom:6px;">DETAIL VIEW</div>
+                <h2 style="margin:0 0 16px;font-size:${h2Size};font-weight:800;">실루엣 & 디테일 컷</h2>
+                <div style="display:grid;gap:14px;">
+                  ${extraImgs.map(im => `
+                    <div style="border-radius:14px;overflow:hidden;border:1px solid ${t.border};background:${t.surface};">
+                      <img src="${esc(im.src)}" alt="${esc(im.caption || '상세 컷')}" style="display:block;width:100%;height:auto;max-height:${forStandalone ? '920px' : '480px'};object-fit:cover;" />
+                      ${im.caption ? `<div style="padding:8px 14px;font-size:${smallSize};font-weight:700;color:${t.sub};letter-spacing:0.06em;">${esc(im.caption)}</div>` : ''}
+                    </div>`).join('')}
+                </div>
+              </div>` : ''}
+
+            <!-- FABRIC & FIT -->
+            <div style="padding:${pad};border-bottom:1px solid ${t.border};">
+              <div style="font-size:${smallSize};font-weight:800;letter-spacing:0.12em;color:${t.muted};margin-bottom:6px;">FABRIC & FIT</div>
+              <h2 style="margin:0 0 14px;font-size:${h2Size};font-weight:800;">소재 · 핏 체크</h2>
+              <p style="margin:0 0 14px;font-size:${bodySize};color:${t.sub};word-break:keep-all;">${esc(mat.fabric_summary || '')}</p>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+                ${[
+                  ['핏', fit.fit_type || '-'],
+                  ['두께감', mat.thickness || '-'],
+                  ['신축성', mat.stretch || '-'],
+                  ['안감', mat.lining || '-']
+                ].map(([k, v]) => `
+                  <div style="padding:12px 14px;border-radius:12px;background:${t.surface};border:1px solid ${t.border};">
+                    <div style="font-size:${smallSize};color:${t.muted};font-weight:700;">${esc(k)}</div>
+                    <div style="font-size:${bodySize};color:${t.text};font-weight:800;margin-top:2px;">${esc(v)}</div>
+                  </div>`).join('')}
+              </div>
+              ${mat.care_tip ? `<div style="padding:11px 14px;border-radius:12px;background:${t.surfaceAlt};font-size:${smallSize};color:${t.sub};"><b>세탁 · 관리:</b> ${esc(mat.care_tip)}</div>` : ''}
+            </div>
+
+            <!-- STYLING & MD COMMENT -->
+            <div style="padding:${pad};border-bottom:1px solid ${t.border};">
+              <div style="font-size:${smallSize};font-weight:800;letter-spacing:0.12em;color:${t.muted};margin-bottom:6px;">STYLING & MD NOTE</div>
+              <h2 style="margin:0 0 14px;font-size:${h2Size};font-weight:800;">추천 코디 · MD 코멘트</h2>
+              ${stylings.length ? `
+                <div style="display:grid;gap:8px;margin-bottom:16px;">
+                  ${stylings.slice(0, 3).map((tip, idx) => `
+                    <div style="padding:11px 14px;border-radius:12px;background:${t.surface};border:1px solid ${t.border};font-size:${bodySize};color:${t.text};">
+                      <span style="display:inline-block;padding:2px 8px;border-radius:6px;background:${t.tagBg};color:${t.tagText};font-size:${smallSize};font-weight:800;margin-right:6px;">LOOK ${idx + 1}</span>${esc(tip)}
+                    </div>`).join('')}
+                </div>` : ''}
+              <div style="padding:16px 18px;border-radius:14px;background:${t.quoteBg};border-left:4px solid ${t.quoteBar};font-size:${bodySize};color:${t.text};white-space:pre-line;word-break:keep-all;">${esc(data.full_description || '')}</div>
+            </div>
+
+            <!-- PRODUCT INFO -->
+            <div style="padding:${pad};">
+              <div style="font-size:${smallSize};font-weight:800;letter-spacing:0.12em;color:${t.muted};margin-bottom:6px;">PRODUCT INFO</div>
+              <h2 style="margin:0 0 14px;font-size:${h2Size};font-weight:800;">상품 정보 · 사이즈 안내</h2>
+              <table style="width:100%;border-collapse:collapse;font-size:${bodySize};">
+                ${[
+                  ['상품명', data.product_title || '-'],
+                  ['컬러', data.color || '-'],
+                  ['추천 사이즈', size.recommended_size || '-'],
+                  ['체형 커버', size.body_cover_point || '-'],
+                  ...(specText ? [['소재/실측', specText]] : [])
+                ].map(([k, v]) => `
+                  <tr style="border-bottom:1px solid ${t.border};">
+                    <th style="width:110px;padding:10px 8px;text-align:left;color:${t.muted};font-weight:700;vertical-align:top;">${esc(k)}</th>
+                    <td style="padding:10px 8px;color:${t.text};font-weight:600;word-break:keep-all;">${esc(v)}</td>
+                  </tr>`).join('')}
+              </table>
+            </div>
+          </div>`;
+      }
+
+      async function renderPreview() {
+        const vp = $('detailPreviewViewport');
+        const meta = $('detailCanvasMeta');
+        const data = getAnalysisData();
+        if (!vp || !data) return;
+        const t = THEMES[studioState.theme] || THEMES.minimal;
+        const selected = getSelectedPhotos();
+        const images = await buildEffectiveImages(selected);
+        vp.innerHTML = buildDetailHtmlFragment(data, images, t, false);
+        if (meta) meta.textContent = `860px 규격 · 사진 ${images.length}컷 · ${t.name}`;
+      }
+
+      // Canvas 2D 헬퍼
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapCanvasLines(ctx, text, maxW) {
+        const paragraphs = String(text || '').split(/\n/);
+        const out = [];
+        paragraphs.forEach((p) => {
+          const clean = p.trim();
+          if (!clean) { out.push(''); return; }
+          let line = '';
+          for (const ch of clean) {
+            const trial = line + ch;
+            if (ctx.measureText(trial).width > maxW && line) {
+              out.push(line);
+              line = ch === ' ' ? '' : ch;
+            } else {
+              line = trial;
+            }
+          }
+          if (line) out.push(line);
+        });
+        return out;
+      }
+
+      function computeCoverRect(img, targetW, maxH) {
+        const naturalRatio = img.naturalHeight / Math.max(1, img.naturalWidth);
+        const rawH = Math.round(targetW * naturalRatio);
+        return Math.min(maxH, Math.max(360, rawH));
+      }
+
+      function drawImageCover(ctx, img, x, y, w, h, r) {
+        ctx.save();
+        roundRectPath(ctx, x, y, w, h, r);
+        ctx.clip();
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      async function renderDetailCanvas(data, images, t) {
+        const mat = data.material_info || {};
+        const fit = data.fit_and_design || {};
+        const size = data.size_guide || {};
+        const details = (Array.isArray(fit.design_details) ? fit.design_details : []).slice(0, 4);
+        const stylings = (Array.isArray(data.styling_tips) ? data.styling_tips : []).slice(0, 3);
+        const colors = String(data.color || '').split(/[,/·]/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+        const brand = (studioState.brand || '').trim();
+        const specText = (studioState.specText || '').trim();
+
+        const measureCanvas = document.createElement('canvas');
+        measureCanvas.width = W;
+        measureCanvas.height = 100;
+        const mctx = measureCanvas.getContext('2d');
+
+        const padX = 48;
+        const innerW = W - padX * 2;
+        const heroImg = images[0];
+        const extraImgs = images.slice(1);
+        const firstPara = String(data.full_description || '').split(/\n+/).map(s => s.trim()).filter(Boolean)[0] || mat.fabric_summary || '';
+
+        const ops = [];
+        let y = 0;
+
+        // 1. HERO
+        y += 56;
+        ops.push({ type: 'heroBadge', y, brand, cat: data.category || 'WOMEN APPAREL' });
+        y += 44;
+
+        mctx.font = `800 34px ${FONT}`;
+        const titleLines = wrapCanvasLines(mctx, data.product_title || '의류 신상품', innerW);
+        ops.push({ type: 'title', y, lines: titleLines });
+        y += titleLines.length * 46 + 14;
+
+        mctx.font = `400 17px ${FONT}`;
+        const introLines = wrapCanvasLines(mctx, firstPara, innerW - 40).slice(0, 4);
+        if (introLines.length) {
+          ops.push({ type: 'intro', y, lines: introLines });
+          y += introLines.length * 28 + 26;
+        }
+
+        if (heroImg) {
+          const ih = computeCoverRect(heroImg.img, innerW, 1040);
+          ops.push({ type: 'image', x: padX, y, w: innerW, h: ih, img: heroImg.img, caption: '' });
+          y += ih + 52;
+        }
+        ops.push({ type: 'divider', y });
+        y += 48;
+
+        // 2. POINT & COLOR
+        ops.push({ type: 'secHead', y, en: 'CHECK POINT', ko: '디자인 & 디테일 포인트' });
+        y += 72;
+        if (colors.length) {
+          ops.push({ type: 'colors', y, colors });
+          y += 50;
+        }
+        mctx.font = `500 16px ${FONT}`;
+        details.forEach((d, idx) => {
+          const lines = wrapCanvasLines(mctx, d, innerW - 76);
+          const bh = Math.max(54, lines.length * 25 + 26);
+          ops.push({ type: 'pointBox', y, h: bh, num: `0${idx + 1}`, lines });
+          y += bh + 12;
+        });
+        y += 38;
+        ops.push({ type: 'divider', y });
+        y += 48;
+
+        // 3. EXTRA IMAGES
+        if (extraImgs.length) {
+          ops.push({ type: 'secHead', y, en: 'DETAIL VIEW', ko: '실루엣 & 디테일 컷' });
+          y += 72;
+          extraImgs.forEach((im) => {
+            const ih = computeCoverRect(im.img, innerW, 900);
+            ops.push({ type: 'image', x: padX, y, w: innerW, h: ih, img: im.img, caption: im.caption || '' });
+            y += ih + (im.caption ? 48 : 22);
+          });
+          y += 28;
+          ops.push({ type: 'divider', y });
+          y += 48;
+        }
+
+        // 4. FABRIC & FIT
+        ops.push({ type: 'secHead', y, en: 'FABRIC & FIT', ko: '소재 · 핏 체크' });
+        y += 72;
+        mctx.font = `400 16px ${FONT}`;
+        const fabLines = wrapCanvasLines(mctx, mat.fabric_summary || '', innerW);
+        if (fabLines.length) {
+          ops.push({ type: 'para', y, lines: fabLines });
+          y += fabLines.length * 26 + 22;
+        }
+        ops.push({
+          type: 'specGrid',
+          y,
+          items: [
+            ['핏', fit.fit_type || '-'],
+            ['두께감', mat.thickness || '-'],
+            ['신축성', mat.stretch || '-'],
+            ['안감', mat.lining || '-']
+          ]
+        });
+        y += 196;
+        if (mat.care_tip) {
+          mctx.font = `500 14px ${FONT}`;
+          const careLines = wrapCanvasLines(mctx, `세탁 · 관리: ${mat.care_tip}`, innerW - 36);
+          const ch = careLines.length * 22 + 24;
+          ops.push({ type: 'careBox', y, h: ch, lines: careLines });
+          y += ch + 44;
+        } else {
+          y += 24;
+        }
+        ops.push({ type: 'divider', y });
+        y += 48;
+
+        // 5. STYLING & MD COMMENT
+        ops.push({ type: 'secHead', y, en: 'STYLING & MD NOTE', ko: '추천 코디 · MD 코멘트' });
+        y += 72;
+        mctx.font = `500 16px ${FONT}`;
+        stylings.forEach((tip, idx) => {
+          const lines = wrapCanvasLines(mctx, `LOOK ${idx + 1} · ${tip}`, innerW - 36);
+          const sh = lines.length * 25 + 24;
+          ops.push({ type: 'stylingBox', y, h: sh, lines });
+          y += sh + 10;
+        });
+        y += 12;
+        mctx.font = `400 16px ${FONT}`;
+        const mdLines = wrapCanvasLines(mctx, data.full_description || '', innerW - 44).slice(0, 26);
+        const mh = mdLines.length * 26 + 40;
+        ops.push({ type: 'mdQuote', y, h: mh, lines: mdLines });
+        y += mh + 48;
+        ops.push({ type: 'divider', y });
+        y += 48;
+
+        // 6. PRODUCT INFO
+        ops.push({ type: 'secHead', y, en: 'PRODUCT INFO', ko: '상품 정보 · 사이즈 안내' });
+        y += 72;
+        const rows = [
+          ['상품명', data.product_title || '-'],
+          ['컬러', data.color || '-'],
+          ['추천 사이즈', size.recommended_size || '-'],
+          ['체형 커버', size.body_cover_point || '-'],
+          ...(specText ? [['소재 / 실측', specText]] : [])
+        ];
+        mctx.font = `600 15px ${FONT}`;
+        rows.forEach(([k, v]) => {
+          const vLines = wrapCanvasLines(mctx, v, innerW - 150);
+          const rh = Math.max(46, vLines.length * 24 + 22);
+          ops.push({ type: 'infoRow', y, h: rh, label: k, lines: vLines });
+          y += rh;
+        });
+        y += 60;
+
+        const totalH = Math.min(14500, y);
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = totalH;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = t.bg;
+        ctx.fillRect(0, 0, W, totalH);
+        ctx.textBaseline = 'top';
+
+        ops.forEach((op) => {
+          if (op.type === 'divider') {
+            ctx.fillStyle = t.border;
+            ctx.fillRect(padX, op.y, innerW, 1);
+          } else if (op.type === 'heroBadge') {
+            ctx.font = `800 13px ${FONT}`;
+            const badges = [];
+            if (op.brand) badges.push({ text: op.brand, bg: t.accent, fg: t.accentText });
+            badges.push({ text: op.cat, bg: t.tagBg, fg: t.tagText });
+            const widths = badges.map(b => ctx.measureText(b.text).width + 28);
+            const totalBW = widths.reduce((a, b) => a + b, 0) + (badges.length - 1) * 10;
+            let bx = (W - totalBW) / 2;
+            badges.forEach((b, i) => {
+              ctx.fillStyle = b.bg;
+              roundRectPath(ctx, bx, op.y, widths[i], 30, 15);
+              ctx.fill();
+              ctx.fillStyle = b.fg;
+              ctx.textAlign = 'center';
+              ctx.fillText(b.text, bx + widths[i] / 2, op.y + 8);
+              bx += widths[i] + 10;
+            });
+            ctx.textAlign = 'left';
+          } else if (op.type === 'title') {
+            ctx.fillStyle = t.text;
+            ctx.font = `800 34px ${FONT}`;
+            ctx.textAlign = 'center';
+            op.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, op.y + i * 46));
+            ctx.textAlign = 'left';
+          } else if (op.type === 'intro') {
+            ctx.fillStyle = t.sub;
+            ctx.font = `400 17px ${FONT}`;
+            ctx.textAlign = 'center';
+            op.lines.forEach((ln, i) => ctx.fillText(ln, W / 2, op.y + i * 28));
+            ctx.textAlign = 'left';
+          } else if (op.type === 'image') {
+            drawImageCover(ctx, op.img, op.x, op.y, op.w, op.h, 16);
+            ctx.strokeStyle = t.border;
+            ctx.lineWidth = 1;
+            roundRectPath(ctx, op.x, op.y, op.w, op.h, 16);
+            ctx.stroke();
+            if (op.caption) {
+              ctx.fillStyle = t.muted;
+              ctx.font = `700 13px ${FONT}`;
+              ctx.fillText(op.caption, op.x + 6, op.y + op.h + 12);
+            }
+          } else if (op.type === 'secHead') {
+            ctx.fillStyle = t.muted;
+            ctx.font = `800 13px ${FONT}`;
+            ctx.fillText(op.en, padX, op.y);
+            ctx.fillStyle = t.text;
+            ctx.font = `800 26px ${FONT}`;
+            ctx.fillText(op.ko, padX, op.y + 22);
+          } else if (op.type === 'colors') {
+            let cx = padX;
+            ctx.font = `700 14px ${FONT}`;
+            op.colors.forEach((c) => {
+              const label = `● ${c}`;
+              const cw = ctx.measureText(label).width + 26;
+              if (cx + cw > W - padX) return;
+              ctx.fillStyle = t.surface;
+              roundRectPath(ctx, cx, op.y, cw, 34, 17);
+              ctx.fill();
+              ctx.strokeStyle = t.border;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fillStyle = t.text;
+              ctx.fillText(label, cx + 13, op.y + 9);
+              cx += cw + 8;
+            });
+          } else if (op.type === 'pointBox') {
+            ctx.fillStyle = t.surface;
+            roundRectPath(ctx, padX, op.y, innerW, op.h, 14);
+            ctx.fill();
+            ctx.strokeStyle = t.border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = t.accent;
+            roundRectPath(ctx, padX + 16, op.y + 14, 28, 28, 14);
+            ctx.fill();
+            ctx.fillStyle = t.accentText;
+            ctx.font = `800 12px ${FONT}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(op.num, padX + 30, op.y + 21);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = t.text;
+            ctx.font = `500 16px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX + 58, op.y + 15 + i * 25));
+          } else if (op.type === 'para') {
+            ctx.fillStyle = t.sub;
+            ctx.font = `400 16px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX, op.y + i * 26));
+          } else if (op.type === 'specGrid') {
+            const cw = (innerW - 14) / 2;
+            const ch = 80;
+            op.items.forEach(([k, v], i) => {
+              const col = i % 2;
+              const row = Math.floor(i / 2);
+              const bx = padX + col * (cw + 14);
+              const by = op.y + row * (ch + 12);
+              ctx.fillStyle = t.surface;
+              roundRectPath(ctx, bx, by, cw, ch, 14);
+              ctx.fill();
+              ctx.strokeStyle = t.border;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fillStyle = t.muted;
+              ctx.font = `700 13px ${FONT}`;
+              ctx.fillText(k, bx + 18, by + 16);
+              ctx.fillStyle = t.text;
+              ctx.font = `800 17px ${FONT}`;
+              ctx.fillText(String(v).slice(0, 22), bx + 18, by + 40);
+            });
+          } else if (op.type === 'careBox') {
+            ctx.fillStyle = t.surfaceAlt;
+            roundRectPath(ctx, padX, op.y, innerW, op.h, 12);
+            ctx.fill();
+            ctx.fillStyle = t.sub;
+            ctx.font = `500 14px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX + 18, op.y + 13 + i * 22));
+          } else if (op.type === 'stylingBox') {
+            ctx.fillStyle = t.surface;
+            roundRectPath(ctx, padX, op.y, innerW, op.h, 12);
+            ctx.fill();
+            ctx.strokeStyle = t.border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = t.text;
+            ctx.font = `500 16px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX + 18, op.y + 13 + i * 25));
+          } else if (op.type === 'mdQuote') {
+            ctx.fillStyle = t.quoteBg;
+            roundRectPath(ctx, padX, op.y, innerW, op.h, 14);
+            ctx.fill();
+            ctx.fillStyle = t.quoteBar;
+            ctx.fillRect(padX, op.y + 12, 5, op.h - 24);
+            ctx.fillStyle = t.text;
+            ctx.font = `400 16px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX + 24, op.y + 20 + i * 26));
+          } else if (op.type === 'infoRow') {
+            ctx.fillStyle = t.muted;
+            ctx.font = `700 15px ${FONT}`;
+            ctx.fillText(op.label, padX + 6, op.y + 13);
+            ctx.fillStyle = t.text;
+            ctx.font = `600 15px ${FONT}`;
+            op.lines.forEach((ln, i) => ctx.fillText(ln, padX + 140, op.y + 13 + i * 24));
+            ctx.fillStyle = t.border;
+            ctx.fillRect(padX, op.y + op.h - 1, innerW, 1);
+          }
+        });
+
+        return canvas;
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      function safeFilename(title) {
+        return String(title || '모아픽-상세페이지')
+          .replace(/[\\/:*?"<>|]/g, '')
+          .replace(/\s+/g, '-')
+          .slice(0, 40) || '모아픽-상세페이지';
+      }
+
+      async function downloadImage(format) {
+        if (studioState.busy) return;
+        const data = getAnalysisData();
+        if (!data) {
+          if (typeof showToast === 'function') showToast('먼저 상품 설명을 생성해 주세요!', 'error');
+          return;
+        }
+        studioState.busy = true;
+        const btn = format === 'jpeg' ? $('detailDownloadJpgBtn') : $('detailDownloadPngBtn');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) btn.innerHTML = '<span>생성 중...</span>';
+
+        try {
+          const t = THEMES[studioState.theme] || THEMES.minimal;
+          const images = await buildEffectiveImages(getSelectedPhotos());
+          const canvas = await renderDetailCanvas(data, images, t);
+          const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+          const ext = format === 'jpeg' ? 'jpg' : 'png';
+          const quality = format === 'jpeg' ? 0.90 : undefined;
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+          if (!blob) throw new Error('이미지 변환 실패');
+          triggerDownloadBlob(blob, `${safeFilename(data.product_title)}-860px.${ext}`);
+          const mb = (blob.size / (1024 * 1024)).toFixed(2);
+          if (typeof showToast === 'function') {
+            showToast(`860×${canvas.height}px ${ext.toUpperCase()} 저장 완료 (${mb}MB)`, 'success');
+          }
+        } catch (err) {
+          console.error('[상세페이지 저장 오류]', err);
+          if (typeof showToast === 'function') showToast('상세페이지 이미지를 저장하지 못했습니다.', 'error');
+        } finally {
+          studioState.busy = false;
+          if (btn) btn.innerHTML = origHtml;
+        }
+      }
+
+      async function downloadStandaloneHtml() {
+        const data = getAnalysisData();
+        if (!data) return;
+        const t = THEMES[studioState.theme] || THEMES.minimal;
+        const images = await buildEffectiveImages(getSelectedPhotos());
+        const body = buildDetailHtmlFragment(data, images, t, true);
+        const doc = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>${esc(data.product_title || '상세페이지')}</title></head><body style="margin:0;padding:24px 0;background:#f1f5f9;">${body}</body></html>`;
+        triggerDownloadBlob(new Blob([doc], { type: 'text/html;charset=utf-8' }), `${safeFilename(data.product_title)}-860px.html`);
+        if (typeof showToast === 'function') showToast('860px 단독 HTML 파일을 저장했습니다!', 'success');
+      }
+
+      function syncThemeButtons() {
+        document.querySelectorAll('.detail-theme-btn').forEach((b) => {
+          const active = b.dataset.theme === studioState.theme;
+          b.className = active
+            ? 'detail-theme-btn px-2 py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 text-white border-slate-900'
+            : 'detail-theme-btn px-2 py-2 rounded-xl border text-xs font-bold transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        });
+      }
+
+      function bindDetailStudio() {
+        const brandIn = $('detailBrandInput');
+        const specIn = $('detailSpecInput');
+        const autoChk = $('detailAutoCropChk');
+
+        if (brandIn) {
+          brandIn.value = studioState.brand;
+          brandIn.addEventListener('input', () => {
+            studioState.brand = brandIn.value;
+            localStorage.setItem(BRAND_KEY, studioState.brand);
+            renderPreview();
+          });
+        }
+        if (specIn) {
+          specIn.addEventListener('input', () => {
+            studioState.specText = specIn.value;
+            renderPreview();
+          });
+        }
+        if (autoChk) {
+          autoChk.addEventListener('change', () => {
+            studioState.autoCrop = autoChk.checked;
+            renderPreview();
+          });
+        }
+
+        document.querySelectorAll('.detail-theme-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            studioState.theme = btn.dataset.theme || 'minimal';
+            localStorage.setItem(THEME_KEY, studioState.theme);
+            syncThemeButtons();
+            renderPreview();
+          });
+        });
+        syncThemeButtons();
+
+        const toggleBtn = $('detailTogglePreviewBtn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            studioState.previewOpen = !studioState.previewOpen;
+            const wrap = $('detailPreviewWrap');
+            const label = $('detailTogglePreviewText');
+            if (wrap) wrap.classList.toggle('hidden', !studioState.previewOpen);
+            if (label) label.textContent = studioState.previewOpen ? '미리보기 접기' : '미리보기 펼치기';
+          });
+        }
+
+        const goShoot = $('detailGoShootBtn');
+        if (goShoot) {
+          goShoot.addEventListener('click', () => {
+            const shootCard = document.getElementById('shootGallery')?.closest('div.bg-white') || document.getElementById('shootFaceInput')?.closest('div.bg-white');
+            if (shootCard) shootCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+
+        $('detailDownloadPngBtn')?.addEventListener('click', () => downloadImage('png'));
+        $('detailDownloadJpgBtn')?.addEventListener('click', () => downloadImage('jpeg'));
+        $('detailDownloadHtmlBtn')?.addEventListener('click', () => downloadStandaloneHtml());
+
+        $('resFullDescription')?.addEventListener('input', () => renderPreview());
+        document.addEventListener('moapick:photos', () => { renderPhotoPicker(); renderPreview(); });
+        document.addEventListener('moapick:shoot-updated', () => { renderPhotoPicker(); renderPreview(); });
+
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
+
+      window.moapickDetailStudio = {
+        refresh: () => {
+          renderPhotoPicker();
+          renderPreview();
+        }
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDetailStudio);
+      else bindDetailStudio();
     })();
   </script>
 </body>
