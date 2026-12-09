@@ -514,6 +514,43 @@
               </button>
             </div>
 
+            <!-- 🆓 무료 우회 (나노바나나3 · Google Flow / Gemini) -->
+            <div id="shootFreeBox" class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-emerald-900 flex items-center gap-1">🆓 무료 우회 (나노바나나3)</p>
+                  <p class="text-[10px] text-emerald-800/80 leading-relaxed mt-0.5">유료 API 없이 <b>Google Flow(하루 20장)</b>·<b>제미나이</b>에서 무료로 뽑아요.</p>
+                </div>
+              </div>
+
+              <button id="shootCopyFree" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-[12px] font-bold flex items-center justify-center gap-1.5 transition-all">
+                <span id="shootCopyFreeLabel">📋 착샷 프롬프트 복사</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <a href="https://flow.google.com/" target="_blank" rel="noopener noreferrer" class="py-2 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold text-emerald-900 flex items-center justify-center gap-1 hover:bg-emerald-50 active:scale-[0.99] transition-all">🌊 Google Flow 열기</a>
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="py-2 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold text-emerald-900 flex items-center justify-center gap-1 hover:bg-emerald-50 active:scale-[0.99] transition-all">✨ Gemini 열기</a>
+              </div>
+
+              <button id="shootRefSave" type="button" class="hidden w-full py-2 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold text-emerald-900 hover:bg-emerald-50 active:scale-[0.99] transition-all">
+                🖼 얼굴+옷 합성 레퍼런스 저장
+              </button>
+
+              <div class="rounded-lg bg-white/70 border border-emerald-100 px-2 py-1.5 space-y-1">
+                <p class="text-[10px] text-emerald-900/90 leading-relaxed">
+                  <b>1.</b> 고정 모델 얼굴 사진 + 옷 사진을 함께 첨부 <span class="text-emerald-700/70">(레퍼런스를 저장했다면 그 1장만)</span><br />
+                  <b>2.</b> 복사한 프롬프트를 붙여넣고 생성 → <b>3.</b> 받은 컷을 아래 상세페이지 스튜디오에 넣기
+                </p>
+                <p class="text-[10px] text-emerald-800/60 leading-relaxed">무료 다운로드는 1K 해상도에 작은 워터마크가 붙을 수 있어요. Flow는 하루 20장까지 무료예요.</p>
+              </div>
+
+              <details id="shootFreeDetails" class="rounded-lg bg-white/70 border border-emerald-100 px-2 py-1.5">
+                <summary class="text-[10.5px] font-semibold text-emerald-800 cursor-pointer select-none">복사될 프롬프트 미리보기</summary>
+                <pre id="shootFreePreview" class="mt-1.5 max-h-40 overflow-auto whitespace-pre-wrap break-words text-[10px] leading-relaxed text-slate-600 font-mono"></pre>
+                <p id="shootFreeMeta" class="text-[10px] text-emerald-800/60 mt-1"></p>
+              </details>
+            </div>
+
             <div id="shootStatus" class="hidden items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-900">
               <span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-amber-300 border-t-amber-700 animate-spin shrink-0"></span>
               <span id="shootStatusText">만들고 있어요…</span>
@@ -4331,6 +4368,8 @@ ${toneGuideline}
       }
 
       const shootState = { sel: 'hanger', srcIndex: 0, results: [], busy: false, faceImg: null };
+      let freeCopyBtn = null;
+      let freeCopyTimer = null;
 
       const $ = (id) => document.getElementById(id);
 
@@ -4465,6 +4504,15 @@ ${toneGuideline}
           );
         }
 
+        const memo = String(o.extraMemo == null ? '' : o.extraMemo).trim();
+        if (memo) {
+          lines.push(
+            '',
+            'GARMENT INFO — from the shop owner',
+            '- ' + memo
+          );
+        }
+
         if (style === 'fabric') {
           lines.push(
             '',
@@ -4517,13 +4565,23 @@ ${toneGuideline}
 
         lines.push('', 'Create ONE single unified 3:4 vertical photograph. It is NOT a collage, NOT a split image and NOT a side-by-side layout.', '');
         lines.push(hasFace
-          ? [
-              'REFERENCE IMAGE — two panels',
-              'The attached image contains two separate references. The LEFT panel is the face of the model to use. The RIGHT panel is the garment to wear.',
-              'Use the exact facial identity from the left panel: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
-              'Do NOT copy the reference layout: the finished image must be one seamless photograph of one single person, with no panels, no visible seams and no second person.'
-            ].join('\n')
-          : 'MODEL\nUse a natural-looking Korean woman in her late twenties to early thirties as the model, with a natural, gentle, softly smiling expression looking toward the camera, neat natural dark hair.');
+          ? (o.faceMode === 'separate'
+              ? [
+                  'ATTACHED PHOTOS — model face and garment',
+                  '- If two photos are attached: photo 1 is the face of the model to use, photo 2 is the garment to wear.',
+                  '- If only one image is attached and it shows two panels: the LEFT panel is the face of the model to use, the RIGHT panel is the garment to wear.',
+                  'Use the exact facial identity from the face reference: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
+                  'Dress her in the exact garment from the garment reference.',
+                  'Either way the finished image must be one seamless photograph of one single person, with no panels, no visible seams, no second person and no copy of the reference layout.'
+                ].join('\n')
+              : [
+                  'REFERENCE IMAGE — two panels',
+                  'The attached image contains two separate references. The LEFT panel is the face of the model to use. The RIGHT panel is the garment to wear.',
+                  'Use the exact facial identity from the left panel: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
+                  'Do NOT copy the reference layout: the finished image must be one seamless photograph of one single person, with no panels, no visible seams and no second person.'
+                ].join('\n'))
+          : 'MODEL\nUse a natural-looking Korean woman in her late twenties to early thirties as the model, with a natural, gentle, softly smiling expression looking toward the camera, neat natural dark hair.'
+            + (o.faceMode === 'separate' ? '\n\nATTACHED PHOTO\n- The attached photo is the garment to reproduce. Only this one photo is needed.' : ''));
 
         if (style === 'detail') {
           lines.push(
@@ -4568,6 +4626,47 @@ ${toneGuideline}
           shootNoteBlock()
         );
         return lines.join('\n');
+      }
+
+      /* ── 🆓 무료 우회 (나노바나나3 · Google Flow / Gemini) ──
+         유료 API 없이 프롬프트만 복사해 무료 화면에서 돌리는 경로.
+         프롬프트는 API 경로와 같은 규칙을 쓰되, 얼굴·옷 사진을 따로 첨부하는 경우를 안내한다. */
+      function freeMemoText() {
+        const el = document.getElementById('extraMemo');
+        return el ? String(el.value || '').trim() : '';
+      }
+      function currentStyle() {
+        return SHOOT_STYLES.find(s => s.k === shootState.sel) || SHOOT_STYLES[0];
+      }
+      function freeUsesFace() {
+        return !!readFace() && currentStyle().usesModel;
+      }
+      function buildFreePrompt() {
+        const o = Object.assign({}, shootOpts, { faceMode: 'separate', extraMemo: freeMemoText() });
+        return buildPrompt(shootState.sel, freeUsesFace(), o);
+      }
+      function freeColorLabel() {
+        if (shootOpts.color === 'custom') return String(shootOpts.colorCustom || '').trim() || '직접 입력 대기';
+        if (shootOpts.color && SHOOT_COLORS[shootOpts.color]) return SHOOT_COLORS[shootOpts.color].label;
+        return '원본색 유지';
+      }
+      function refreshFreePanel() {
+        const pre = $('shootFreePreview');
+        if (!pre) return;
+        const st = currentStyle();
+        pre.textContent = buildFreePrompt();
+        const meta = [
+          `스타일: ${st.short}`,
+          `컬러: ${freeColorLabel()}`,
+          `배경: ${shootOpts.bg && shootOpts.bg !== 'auto' && SHOOT_BACKDROPS[shootOpts.bg] ? SHOOT_BACKDROPS[shootOpts.bg].label : '원본 유지'}`,
+          `비율: ${st.ratio}`,
+          `얼굴: ${freeUsesFace() ? '고정 모델' : '미사용'}`,
+          `메모: ${freeMemoText() ? '포함' : '없음'}`
+        ];
+        const metaEl = $('shootFreeMeta');
+        if (metaEl) metaEl.textContent = meta.join(' · ');
+        const refBtn = $('shootRefSave');
+        if (refBtn) refBtn.classList.toggle('hidden', !freeUsesFace());
       }
 
       /* ── API ── */
@@ -4778,6 +4877,7 @@ ${toneGuideline}
           hint.textContent = '기본 한국 2030 여성 모델로 만들어요. 내 얼굴을 쓰려면 아래에서 등록하세요.';
         }
         $('shootGenerateLabel').textContent = `${st.label} 만들기`;
+        refreshFreePanel();
       }
 
       function renderFace() {
@@ -4975,6 +5075,7 @@ ${toneGuideline}
           if (b.dataset.k !== 'custom') { shootOpts.colorCustom = ''; $('shootColorCustom').value = ''; }
           saveShootOpts();
           cEl.querySelectorAll('[data-k]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+          refreshFreePanel();
         }));
 
         const cInput = $('shootColorCustom');
@@ -4984,6 +5085,7 @@ ${toneGuideline}
           shootOpts.color = shootOpts.colorCustom ? 'custom' : 'auto';
           saveShootOpts();
           cEl.querySelectorAll('[data-k]').forEach(x => x.classList.remove('is-active'));
+          refreshFreePanel();
         });
 
         const bEl = $('shootBgChips');
@@ -4993,11 +5095,12 @@ ${toneGuideline}
           shootOpts.bg = b.dataset.k;
           saveShootOpts();
           bEl.querySelectorAll('[data-k]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+          refreshFreePanel();
         }));
 
         const note = $('shootNote');
         note.value = shootOpts.note || '';
-        note.addEventListener('input', () => { shootOpts.note = note.value; saveShootOpts(); });
+        note.addEventListener('input', () => { shootOpts.note = note.value; saveShootOpts(); refreshFreePanel(); });
       }
 
       function bind() {
@@ -5012,6 +5115,43 @@ ${toneGuideline}
         $('shootGenerate').addEventListener('click', runOne);
         $('shootNoteRun').addEventListener('click', runOne);
         $('shootBatch').addEventListener('click', runBatch);
+
+        // 🆓 무료 우회: 프롬프트 복사 · 얼굴+옷 레퍼런스 저장 · 프롬프트 미리보기
+        freeCopyBtn = $('shootCopyFree');
+        if (freeCopyBtn) {
+          freeCopyBtn.addEventListener('click', async () => {
+            const text = buildFreePrompt();
+            if (!text) return;
+            const ok = await copyWithClipboardFallback(text, `${styleLabel(shootState.sel)} 무료 프롬프트를 복사했습니다.`);
+            if (!ok) return;
+            const label = $('shootCopyFreeLabel');
+            if (!label) return;
+            label.textContent = '✅ 복사됨 — Flow·제미나이에 붙여넣기';
+            if (freeCopyTimer) clearTimeout(freeCopyTimer);
+            freeCopyTimer = setTimeout(() => { label.textContent = '📋 착샷 프롬프트 복사'; }, 2800);
+          });
+        }
+        const refBtn = $('shootRefSave');
+        if (refBtn) {
+          refBtn.addEventListener('click', async () => {
+            if (!freeUsesFace()) { showToast('먼저 아래에서 고정 모델 얼굴을 등록해 주세요.', 'error'); return; }
+            await loadFaceImage();
+            if (!shootState.faceImg) { showToast('고정 모델 얼굴을 열지 못했습니다. 다시 등록해 주세요.', 'error'); return; }
+            const g = await garmentImage();
+            if (!g) { showToast('먼저 옷 사진을 1장 이상 올려 주세요.', 'error'); return; }
+            const c = composeRef(shootState.faceImg, g);
+            c.toBlob((blob) => {
+              if (!blob) { showToast('레퍼런스를 만들지 못했습니다.', 'error'); return; }
+              downloadBlob(blob, `MOAPICK_REF_${stampNow()}.png`);
+              showToast('레퍼런스 1장을 저장했습니다. Flow·제미나이에 이 사진만 첨부하세요.', 'success');
+            }, 'image/png');
+          });
+        }
+        const freeDetails = $('shootFreeDetails');
+        if (freeDetails) freeDetails.addEventListener('toggle', refreshFreePanel);
+        const memoEl = document.getElementById('extraMemo');
+        if (memoEl) memoEl.addEventListener('input', refreshFreePanel);
+        refreshFreePanel();
         $('shootSourceCycle').addEventListener('click', () => {
           const n = (state.images || []).length;
           if (n < 2) return;
@@ -5084,6 +5224,8 @@ ${toneGuideline}
       window.__MOAPICK_SHOOT__ = {
         SHOOT_STYLES,
         buildPrompt,
+        buildFreePrompt,
+        refreshFreePanel,
         generateOne,
         opts: shootOpts,
         getResults: () => shootState.results.slice()
