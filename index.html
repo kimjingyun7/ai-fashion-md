@@ -5528,6 +5528,8 @@ ${toneGuideline}
       const exportPrep = { key: '', png: null, jpg: null, w: 0, h: 0 };
       let exportPrepTimer = null;
       let exportPrepSeq = 0;
+      // 사진 자르기·보정은 사진 id가 그대로라 내용만 바뀐다 → 이벤트마다 판을 올려 캐시를 무효화한다.
+      let photoRevision = 0;
 
       function hashStr(s) {
         let h = 5381;
@@ -5545,7 +5547,8 @@ ${toneGuideline}
           hashStr(JSON.stringify((data && data.fit_and_design) || {})),
           hashStr(JSON.stringify((data && data.size_guide) || {})),
           hashStr(JSON.stringify((data && data.styling_tips) || [])),
-          hashStr((data && data.color) || '')
+          hashStr((data && data.color) || ''),
+          photoRevision
         ].join('::');
       }
 
@@ -6367,8 +6370,8 @@ ${toneGuideline}
         $('detailDownloadHtmlBtn')?.addEventListener('click', () => downloadStandaloneHtml());
 
         $('resFullDescription')?.addEventListener('input', () => renderPreview());
-        document.addEventListener('moapick:photos', () => { renderPhotoPicker(); renderPreview(); });
-        document.addEventListener('moapick:shoot-updated', () => { renderPhotoPicker(); renderPreview(); });
+        document.addEventListener('moapick:photos', () => { photoRevision += 1; renderPhotoPicker(); renderPreview(); });
+        document.addEventListener('moapick:shoot-updated', () => { photoRevision += 1; renderPhotoPicker(); renderPreview(); });
 
         if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
       }
