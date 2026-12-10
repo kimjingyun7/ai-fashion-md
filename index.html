@@ -234,6 +234,13 @@
       border: 1px solid #e2e8f0;
       color: #0f172a;
       transition: all 0.15s ease;
+      min-height: 84px;
+    }
+    .shoot-style .shoot-desc {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
     .shoot-style:active { transform: scale(0.985); }
     .shoot-style.is-active {
@@ -540,7 +547,7 @@
             <span id="shootSourceBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">사진 대기</span>
           </div>
           <p class="text-xs text-slate-500 leading-relaxed mb-3">
-            올린 옷 사진으로 <b class="text-slate-700">원목 행거샷 · 스튜디오 코디컷 · 카페 야외컷 · 디테일 클로즈업 · 원단 4컷</b>을 만들어요. 위 상품 설명 생성은 그대로 쓰시면 됩니다.
+            올린 옷 사진으로 <b class="text-slate-700">원목 행거샷 · 스튜디오 · 카페 · 디테일 · 원단 4컷</b>에 <b class="text-slate-700">거울셀카 · 컬러비교 · 3면핏 · 플랫레이 · 무드착샷 · 고스트컷</b>까지 11가지 컷을 만들어요. 위 상품 설명 생성은 그대로 쓰시면 됩니다.
           </p>
 
           <div id="shootEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-3 py-4 text-center">
@@ -4559,7 +4566,7 @@ ${toneGuideline}
 
     // ─────────────────────────────────────────────
     // AI 착샷 · 상세컷 스튜디오
-    //  - 올린 대표 사진으로 4종 컷(원목 행거샷/스튜디오 코디컷/카페 야외컷/디테일 클로즈업) + 4종 세트
+    //  - 올린 대표 사진으로 11종 컷(행거/스튜디오/카페/디테일/원단 + 거울셀카/컬러비교/3면핏/플랫레이/무드/고스트) + 4종 세트
     //  - 고정 모델 얼굴은 이 기기 브라우저(localStorage)에만 저장. 공개 저장소·서버에 인물 사진 없음
     //  - 이미지 429는 "Tier 1 유료 결제 필요"로 구분 안내 (상품설명 텍스트 생성은 무료 키로 계속 사용)
     // ─────────────────────────────────────────────
@@ -4574,7 +4581,13 @@ ${toneGuideline}
         { k: 'studio', emoji: '🏷️', label: '스튜디오 코디컷', short: '스튜디오', desc: '밝은 자연광 스튜디오 착샷', usesModel: true, ratio: '3:4' },
         { k: 'cafe', emoji: '☕', label: '카페 야외컷', short: '카페', desc: '서울 카페 테라스 착용 컷', usesModel: true, ratio: '3:4' },
         { k: 'detail', emoji: '🔍', label: '디테일 클로즈업', short: '디테일', desc: '목~허벅지 반신, 원단 강조', usesModel: false, ratio: '3:4' },
-        { k: 'fabric', emoji: '🧵', label: '원단·디테일 4컷', short: '원단', desc: '원단 질감·스티치·단추·마감 2×2', usesModel: false, ratio: '1:1' }
+        { k: 'fabric', emoji: '🧵', label: '원단·디테일 4컷', short: '원단', desc: '원단 질감·스티치·단추·마감 2×2', usesModel: false, ratio: '1:1' },
+        { k: 'mirror', emoji: '🪞', label: '거울 셀카 리얼핏', short: '거울셀카', desc: '쇼룸 전신 거울 앞 자연스런 착샷', usesModel: true, ratio: '3:4' },
+        { k: 'colors', emoji: '🎨', label: '다색상 컬러 비교', short: '컬러비교', desc: '대표 컬러 외 3~4색 나란히 비교', usesModel: false, ratio: '1:1' },
+        { k: 'fit3', emoji: '📏', label: '앞·옆·뒤 3면 핏', short: '3면핏', desc: '정면·측면·후면 3분할 핏 검증', usesModel: true, ratio: '4:3' },
+        { k: 'flatlay', emoji: '🧥', label: '코디 플랫레이', short: '플랫레이', desc: '바닥에 펼친 OOTD 추천 코디 컷', usesModel: false, ratio: '4:5' },
+        { k: 'mood', emoji: '🥂', label: '상황별 무드 착샷', short: '무드착샷', desc: '연말룩·오피스·하객룩 분위기 컷', usesModel: true, ratio: '3:4' },
+        { k: 'ghost', emoji: '👻', label: '고스트 마네킹', short: '고스트컷', desc: '옷걸이 없이 입체감만 살린 누끼', usesModel: false, ratio: '4:5' }
       ];
       const SHOOT_BATCH = ['hanger', 'studio', 'cafe', 'detail'];
       const POSE = 'upright relaxed posture, straight neck alignment, shoulders relaxed back, chin slightly tucked, no forward head posture, natural candid fashion model stance, gentle relaxed smile';
@@ -4739,6 +4752,47 @@ ${toneGuideline}
         '- Realistic Korean online-boutique e-commerce photography, natural skin texture, sharp focus.'
       ].join('\n');
 
+      /* 모델 고정 얼굴/기본 모델 안내 — 착용 컷 계열이 공통으로 씀 */
+      function modelRefBlock(hasFace, o, panels) {
+        const single = panels
+          ? 'The finished image is the multi-panel fit sheet described below: exactly one woman, the same face, hair and styling in every panel — never a different person or a different outfit in any panel.'
+          : 'Either way the finished image must be one seamless photograph of one single person, with no panels, no visible seams, no second person and no copy of the reference layout.';
+        return hasFace
+          ? (o.faceMode === 'separate'
+              ? [
+                  'ATTACHED PHOTOS — model face and garment',
+                  '- If two photos are attached: photo 1 is the face of the model to use, photo 2 is the garment to wear.',
+                  '- If only one image is attached and it shows two panels: the LEFT panel is the face of the model to use, the RIGHT panel is the garment to wear.',
+                  'Use the exact facial identity from the face reference: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
+                  'Dress her in the exact garment from the garment reference.',
+                  single
+                ].join('\n')
+              : [
+                  'REFERENCE IMAGE — two panels',
+                  'The attached image contains two separate references. The LEFT panel is the face of the model to use. The RIGHT panel is the garment to wear.',
+                  'Use the exact facial identity from the left panel: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
+                  'Dress her in the exact garment from the right panel, then give me one finished multi-panel or single photograph as described below. ' + single
+                ].join('\n'))
+          : 'MODEL\nUse a natural-looking Korean woman in her late twenties to early thirties as the model, with a natural, gentle, softly smiling expression, neat natural dark hair.'
+            + (o.faceMode === 'separate' ? '\n\nATTACHED PHOTO\n- The attached photo is the garment to reproduce. Only this one photo is needed.' : '');
+      }
+
+      const KEEP_COLORWAYS = [
+        'KEEP THE GARMENT DESIGN AND MATERIAL EXACTLY IN EVERY PANEL',
+        '- Same fabric texture and sheen, same knit / quilting / print pattern and its alignment; the pattern keeps its exact shape and only takes the colour of its panel.',
+        '- Every button, zipper and pull, drawstring and cord stopper, ribbon tie, pocket, seam, trim, label and proportion stays identical in all four panels.',
+        '- Same sleeve length, hem shape and silhouette in every panel — never a redesign, a restyle, a shorter or wider version.',
+        '- The four panels differ ONLY in colour.'
+      ].join('\n');
+
+      const CLEAN_TRIPTYCH = [
+        'OUTPUT RULES',
+        '- One single wide photograph made of three equal vertical panels (front / side / back), divided by thin pure-white gutters, no outer border.',
+        '- Same person, same outfit, same lighting, same background and same scale in all three panels.',
+        '- No captions, no numbers, no arrows, no watermark, no logo overlay, no readable text.',
+        '- Realistic Korean online-boutique e-commerce photography, natural skin texture, sharp focus.'
+      ].join('\n');
+
       function buildPrompt(style, hasFace, o) {
         o = o || {};
         const color = shootColorName();
@@ -4813,25 +4867,91 @@ ${toneGuideline}
           return lines.join('\n');
         }
 
-        lines.push('', 'Create ONE single unified 3:4 vertical photograph. It is NOT a collage, NOT a split image and NOT a side-by-side layout.', '');
-        lines.push(hasFace
-          ? (o.faceMode === 'separate'
-              ? [
-                  'ATTACHED PHOTOS — model face and garment',
-                  '- If two photos are attached: photo 1 is the face of the model to use, photo 2 is the garment to wear.',
-                  '- If only one image is attached and it shows two panels: the LEFT panel is the face of the model to use, the RIGHT panel is the garment to wear.',
-                  'Use the exact facial identity from the face reference: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
-                  'Dress her in the exact garment from the garment reference.',
-                  'Either way the finished image must be one seamless photograph of one single person, with no panels, no visible seams, no second person and no copy of the reference layout.'
-                ].join('\n')
-              : [
-                  'REFERENCE IMAGE — two panels',
-                  'The attached image contains two separate references. The LEFT panel is the face of the model to use. The RIGHT panel is the garment to wear.',
-                  'Use the exact facial identity from the left panel: same face shape, eyes, eyebrows, nose, lips, jawline, skin tone and hairstyle. Give her a natural, gentle, softly smiling expression looking toward the camera.',
-                  'Do NOT copy the reference layout: the finished image must be one seamless photograph of one single person, with no panels, no visible seams and no second person.'
-                ].join('\n'))
-          : 'MODEL\nUse a natural-looking Korean woman in her late twenties to early thirties as the model, with a natural, gentle, softly smiling expression looking toward the camera, neat natural dark hair.'
-            + (o.faceMode === 'separate' ? '\n\nATTACHED PHOTO\n- The attached photo is the garment to reproduce. Only this one photo is needed.' : ''));
+        if (style === 'colors') {
+          const main = color || 'the exact original colour of the uploaded garment';
+          const colorNote = color
+            ? ['- The colourway change mentioned above applies to panel 1 only; panels 2 to 4 use the comparison colours listed here.']
+            : [];
+          lines.push(
+            '',
+            'TASK',
+            'Create ONE square image that is a clean 2x2 colour-comparison grid for a product page: the SAME garment in four colourways, so a buyer can pick a colour at a glance.',
+            '- All four panels show the exact same garment design from the uploaded photo: same scale, same camera angle, same warm off-white surface (#FAF8F4), same soft even light.',
+            '- Panel 1 (top-left): the main colourway — ' + main + '.',
+            '- Panel 2 (top-right): black (#111111).',
+            '- Panel 3 (bottom-left): ivory off-white (#F2EBDD).',
+            '- Panel 4 (bottom-right): one more shade that suits this design best — chocolate brown (#6B4A33), charcoal grey (#3D3D3D) or light beige (#D8C3A5).',
+            '- Present each one either hanging straight on a slim light-oak wooden hanger or laid out neatly flat, centred in its panel, the whole garment inside the panel with a small even margin — never cropped at hem or sleeves.',
+            '- Each colour must look like real dyed fabric under this light, with the same texture, sheen, knit / quilting / print and stitching as the original: never a flat paint fill, never a colour cast on the background or the hanger.',
+            '- Thin clean white gutters (about 8px) between the four panels, equal panel sizes, no outer border.',
+            ...colorNote,
+            '',
+            'REMOVE',
+            '- People, hands, mannequins, other garments, racks, price tags, colour names or any text, watermark.',
+            '',
+            KEEP_COLORWAYS,
+            '',
+            'OUTPUT',
+            '- One square 1:1 image with the 2x2 grid filling the frame, four equal panels aligned to a perfect grid.',
+            '- Real photographs, not illustrations. Accurate colour, sharp focus, no text.',
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        if (style === 'flatlay') {
+          lines.push(
+            '',
+            'TASK',
+            'Create ONE overhead flat-lay styling photo (an OOTD set) for a product page — the garment laid out together with a coordinated outfit, shot from directly above.',
+            '- Surface: a warm light-oak wood board / floor or a natural linen cloth, lit by soft window daylight from one side with gentle real shadows; the surface texture stays quiet and out of the way.',
+            '- The exact garment is the hero: laid neatly but naturally in the centre, sleeves arranged softly, every detail (buttons, quilting, drawstrings, ribbons, trim) visible and never folded over itself.',
+            '- Around it, at a tasteful distance, arrange the pieces of one complete look: light-wash wide-leg denim or neutral slacks folded once, a small leather bag, a soft knit scarf / beanie / belt, clean minimal sneakers or loafers, and small simple jewellery or sunglasses. Choose only four or five pieces that really suit this garment.',
+            '- The props stay secondary: muted neutral tones (cream, camel, denim blue, black), nothing loud competing with the garment, balanced asymmetrical composition with generous empty margin at the edges.',
+            '- Camera: straight down, no perspective tilt, the whole set inside the frame and in focus.',
+            '',
+            'REMOVE',
+            '- People, hands, feet, mannequins, hangers, furniture, price tags, paper tags with text, logos, any text or watermark.',
+            '',
+            keepBlock(color),
+            '',
+            'OUTPUT',
+            '- One vertical 4:5 photograph, the garment occupying roughly the centre half of the frame.',
+            CLEAN,
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        if (style === 'ghost') {
+          lines.push(
+            '',
+            'TASK',
+            'Create ONE "ghost mannequin" product photo: the exact garment worn by an invisible body, so it shows real three-dimensional volume with no person and no mannequin anywhere in the frame.',
+            '- The garment keeps a natural worn shape: collar and shoulders stand up with body, sleeves curve gently as if arms were inside, the chest, waist and hem have real fullness and weight, the fabric folds where a body would push it.',
+            '- Absolutely nothing of the wearer is visible: no head, neck, face, skin, hands, arms, legs or feet, and no mannequin, no neck cap, no hanger, no hook, no stand or support rod.',
+            '- The garment floats centred on a pure white (#FFFFFF) seamless studio background, no floor line, no hard shadow cast behind it, and only the very softest contact shadow inside the neckline.',
+            '- Lighting: bright even high-key light from the front-left, soft gradient across the fabric, crisp detail in texture, stitching, quilting, buttons and trims, no blown highlights.',
+            '- Framing: front view, symmetrical and centred, sleeves slightly apart from the body so the silhouette reads clearly.',
+            '',
+            'REMOVE',
+            '- Human body parts, mannequin parts, hangers, hooks, racks, props, background gradient, text, watermark.',
+            '',
+            keepBlock(color),
+            '',
+            'OUTPUT',
+            '- One vertical 4:5 photograph, the garment filling about 75% of the frame height with even white margins.',
+            CLEAN,
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        const isFit3 = style === 'fit3';
+        lines.push('', isFit3
+          ? 'Create ONE wide 4:3 photograph that is a clean three-panel fit sheet — LEFT: front view, MIDDLE: side view, RIGHT: back view — of the same one model in the same outfit. It is one image made of three equal vertical panels divided by thin gutters, never three separate photos with frames or captions.'
+          : 'Create ONE single unified 3:4 vertical photograph. It is NOT a collage, NOT a split image and NOT a side-by-side layout.', '');
+        lines.push(modelRefBlock(hasFace, o, isFit3));
 
         if (style === 'detail') {
           lines.push(
@@ -4849,6 +4969,85 @@ ${toneGuideline}
             keepBlock(color),
             '',
             CLEAN,
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        if (style === 'mirror') {
+          lines.push(
+            '',
+            'TASK',
+            'Re-shoot the garment as a mirror-selfie "real fit" shot — the honest full-body photo a Korean online boutique owner takes in the shop to show how it really fits.',
+            '- SCENE: a clean Korean showroom or fitting-room corner with one full-length mirror in a thin black or light-oak frame standing on a warm grey floor, a plain off-white wall, one small plant or a light oak stool to the side, soft everyday indoor light.',
+            '- The mirror fills most of the frame and her reflection is the subject: full body from head to shoes visible inside the mirror; a thin strip of the real room at the edge of the frame is fine.',
+            '- She stands in front of the mirror at a light three-quarter angle holding a smartphone at chest height with one hand to take the picture; that hand and the phone are visible, exactly like a real mirror selfie.',
+            '- The phone naturally covers part of her chin and mouth, or she looks down at the screen — no glamour retouch, no beauty filter, real skin texture, a mild phone-camera look with a slightly wide lens and soft indoor grain.',
+            '- The garment must be seen clearly the way it really hangs and drapes on her body, front view in the mirror, nothing covering it.',
+            '- In this shot she does not look into the lens: her eyes are on the phone screen or on the mirror.',
+            '',
+            'REMOVE',
+            '- Extra people, a second reflection of a photographer, mannequins, other garments on racks, cluttered shelves, mirror stickers, readable brand text or price tags.',
+            '',
+            keepBlock(color),
+            '',
+            'FRAMING',
+            '- One vertical 3:4 image, the mirror centred with generous margin, nothing cropped at the shoes.',
+            '- POSTURE: ' + POSE + '.',
+            '',
+            CLEAN,
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        if (style === 'mood') {
+          const moodScene = bg || 'an elegant year-end evening mood: a softly lit modern restaurant lounge or a refined gallery lobby, warm tungsten and candle-like bokeh lights, dark wood and marble textures softly out of focus behind her';
+          lines.push(
+            '',
+            'TASK',
+            'A lifestyle "mood" lookbook photo: the model wearing the exact garment in a scene that sets one clear occasion mood — the way a Korean boutique shows "where you would wear this".',
+            '- SCENE: ' + moodScene + '.',
+            '- If that scene came from the shop owner background choice, that choice wins: keep the occasion reading only through light, props and depth of field.',
+            '- Occasion reading by default: year-end dinner, office, or a wedding-guest look; elegant and warm, never a nightlife party.',
+            '- STYLING: refined minimal accessories suited to the occasion — small earrings, slim heels or boots, one small clutch or structured bag; hair and makeup polished but natural, the garment always the main piece.',
+            '- FRAMING: three-quarter or full body, she walks slowly or pauses naturally, the garment fully visible and in focus, shallow depth of field so the background stays soft.',
+            '- LIGHT: warm flattering key light with soft glow on the fabric, gentle highlights, no harsh flash.',
+            '',
+            'REMOVE',
+            '- Other people, readable signage or menus, other garments, hangers, racks, cluttered props, glasses held up to camera, any text or watermark.',
+            '',
+            keepBlock(color),
+            '',
+            'FRAMING NOTE',
+            '- One vertical 3:4 image.',
+            '- POSTURE: ' + POSE + '.',
+            '',
+            CLEAN,
+            shootNoteBlock()
+          );
+          return lines.join('\n');
+        }
+
+        if (style === 'fit3') {
+          lines.push(
+            '',
+            'TASK',
+            'A three-view fit sheet of the exact garment: one wide image split into three equal vertical panels, used to check fit, length and silhouette before buying.',
+            '- LEFT panel: full-body FRONT view, head to shoes.',
+            '- MIDDLE panel: full-body SIDE view (profile), head to shoes, showing how the garment hangs at the front and back hem.',
+            '- RIGHT panel: full-body BACK view, head to shoes.',
+            '- Same woman, same outfit, same styling, same warm off-white seamless studio background, same soft diffused light, same camera distance and scale in all three panels — only the body angle changes.',
+            '- Thin clean pure-white gutters (about 8px) between the panels, equal panel widths, no outer border, no captions, no numbers, no arrows.',
+            '- POSTURE in every panel: ' + POSE + ', arms hanging slightly away from the body so the silhouette reads clearly, feet together, standing still (no walking pose).',
+            '- The garment must look identical in all three panels: same colour, same details, same hem length, same accessories.',
+            '',
+            'REMOVE',
+            '- Other people, a different outfit in any panel, hangers, racks, props, text, watermark.',
+            '',
+            keepBlock(color),
+            '',
+            CLEAN_TRIPTYCH,
             shootNoteBlock()
           );
           return lines.join('\n');
@@ -4982,7 +5181,7 @@ ${toneGuideline}
         const st = SHOOT_STYLES.find(s => s.k === styleKey);
         const useFace = !!shootState.faceImg && st.usesModel;
         const ref = useFace ? composeRef(shootState.faceImg, garmentImg) : downscale(garmentImg, 1536);
-        const ratio = styleKey === 'hanger' ? '4:5' : (styleKey === 'fabric' ? '1:1' : '3:4');
+        const ratio = (st && st.ratio) || '3:4';
         const base = {
           contents: [{
             role: 'user',
@@ -5088,8 +5287,9 @@ ${toneGuideline}
 
       function renderStyles() {
         const el = $('shootStyles');
-        el.innerHTML = SHOOT_STYLES.map(s => `
-          <button type="button" role="radio" aria-checked="${s.k === shootState.sel}" data-k="${s.k}" class="shoot-style ${s.k === shootState.sel ? 'is-active' : ''} flex flex-col items-start gap-0.5 p-2.5 rounded-xl text-left">
+        const odd = SHOOT_STYLES.length % 2 === 1;
+        el.innerHTML = SHOOT_STYLES.map((s, i) => `
+          <button type="button" role="radio" aria-checked="${s.k === shootState.sel}" data-k="${s.k}" class="shoot-style ${s.k === shootState.sel ? 'is-active' : ''}${odd && i === SHOOT_STYLES.length - 1 ? ' col-span-2' : ''} flex flex-col items-start gap-0.5 p-2.5 rounded-xl text-left">
             <span class="text-base leading-none mb-0.5">${s.emoji}</span>
             <span class="text-[12px] font-bold leading-tight">${s.label}</span>
             <span class="shoot-desc text-[10px] leading-snug">${s.desc}</span>
@@ -5098,6 +5298,18 @@ ${toneGuideline}
           btn.addEventListener('click', () => selectStyle(btn.dataset.k));
         });
       }
+
+      const SHOOT_HINTS = {
+        hanger: '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.',
+        fabric: '원단 질감·스티치·단추·마감을 2×2 네 칸으로 담아요. 얼굴은 쓰지 않습니다.',
+        detail: '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요.',
+        colors: '원본색 포함 4가지 컬러를 2×2로 나란히 놓아요. 얼굴은 쓰지 않습니다.',
+        flatlay: '코디 아이템을 바닥에 펼쳐 위에서 내려다본 컷이에요. 얼굴은 쓰지 않습니다.',
+        ghost: '사람·옷걸이 없이 입체감만 살린 누끼 컷이에요. 얼굴은 쓰지 않습니다.',
+        mirror: '쇼룸 전신 거울 앞에서 폰으로 찍은 듯한 리얼핏 컷이에요.',
+        fit3: '정면·측면·후면 3분할이라 핏·기장 확인용이에요. 같은 얼굴·같은 옷으로 나와요.',
+        mood: '연말룩·오피스·하객룩 분위기 컷이에요. 배경을 고르면 그 배경을 먼저 반영해요.'
+      };
 
       function selectStyle(k) {
         shootState.sel = k;
@@ -5108,16 +5320,15 @@ ${toneGuideline}
         });
         const st = SHOOT_STYLES.find(s => s.k === k);
         const hint = $('shootHint');
+        const extra = SHOOT_HINTS[k] ? SHOOT_HINTS[k] + ' ' : '';
         if (!st.usesModel) {
-          hint.textContent = k === 'hanger'
-            ? '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.'
-            : (k === 'fabric'
-              ? '원단 질감·스티치·단추·마감을 2×2 네 칸으로 담아요. 얼굴은 쓰지 않습니다.'
-              : '목부터 허벅지까지 반신 컷이라 얼굴은 거의 나오지 않아요. 상품 사진만 사용합니다.');
+          hint.textContent = SHOOT_HINTS[k] || '상품 사진만 사용해요. 등록한 얼굴은 쓰지 않습니다.';
         } else if (readFace()) {
-          hint.textContent = '등록한 고정 모델 얼굴로 만들어요.';
+          hint.textContent = extra + (k === 'mirror'
+            ? '등록한 고정 모델 얼굴로 만들어요. 거울 셀카라 얼굴 일부는 폰에 가려질 수 있어요.'
+            : '등록한 고정 모델 얼굴로 만들어요.');
         } else {
-          hint.textContent = '기본 한국 2030 여성 모델로 만들어요. 내 얼굴을 쓰려면 아래에서 등록하세요.';
+          hint.textContent = extra + '기본 한국 2030 여성 모델로 만들어요. 내 얼굴을 쓰려면 아래에서 등록하세요.';
         }
         $('shootGenerateLabel').textContent = `${st.label} 만들기`;
         refreshFreePanel();
@@ -5177,7 +5388,7 @@ ${toneGuideline}
           const st = SHOOT_STYLES.find(s => s.k === r.style);
           return `
             <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
-              <button type="button" class="block w-full aspect-[3/4] bg-slate-100 shoot-open" data-i="${i}" aria-label="${st.label} 크게 보기">
+              <button type="button" class="block w-full bg-slate-100 shoot-open" style="aspect-ratio:${(st.ratio || '3:4').replace(':', '/')}" data-i="${i}" aria-label="${st.label} 크게 보기">
                 <img src="${r.url}" alt="${st.label}" class="w-full h-full object-cover" />
               </button>
               <div class="flex items-center justify-between gap-1 px-1.5 py-1.5">
@@ -5867,6 +6078,9 @@ ${toneGuideline}
         ctx.closePath();
       }
 
+      // 끝 괄호·마침표가 다음 줄 첫 글자로 홀로 떨어지지 않게 붙이고, 여는 괄호는 뒤 글자와 함께 넘긴다
+      const WRAP_CLOSERS = ')]}）］｝」』》〉】〕，、,.!?:;%…';
+      const WRAP_OPENERS = '([{（［｛「『《〈【〔';
       function wrapCanvasLines(ctx, text, maxW) {
         const paragraphs = String(text || '').split(/\n/);
         const out = [];
@@ -5877,8 +6091,15 @@ ${toneGuideline}
           for (const ch of clean) {
             const trial = line + ch;
             if (ctx.measureText(trial).width > maxW && line) {
+              if (WRAP_CLOSERS.indexOf(ch) >= 0) { line = trial; continue; }
+              let carry = '';
+              const last = line.charAt(line.length - 1);
+              if (line.length > 1 && WRAP_OPENERS.indexOf(last) >= 0) {
+                carry = last;
+                line = line.slice(0, -1);
+              }
               out.push(line);
-              line = ch === ' ' ? '' : ch;
+              line = carry + (ch === ' ' ? '' : ch);
             } else {
               line = trial;
             }
