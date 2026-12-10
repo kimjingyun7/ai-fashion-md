@@ -262,6 +262,100 @@
       box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
       background: #fff;
     }
+
+    /* ── 📲 사진첩 저장 안내 모달 (공유 시트가 열리지 않았을 때) ── */
+    .save-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.86);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .save-fallback-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: calc(100dvh - 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+    }
+    .save-fallback .sf-title { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .save-fallback .sf-desc { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: #475569; }
+    .save-fallback .sf-desc b { color: #0f172a; }
+    .save-fallback .sf-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      padding: 6px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .save-fallback .sf-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 56dvh;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      -webkit-touch-callout: default;
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+    .save-fallback .sf-item {
+      position: relative;
+      margin: 0 0 8px;
+      min-height: 60px;
+    }
+    .save-fallback .sf-item:last-child { margin-bottom: 0; }
+    .save-fallback .sf-cap {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .save-fallback .sf-note {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .save-fallback .sf-note[hidden] { display: none; }
+    .save-fallback .sf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .save-fallback .sf-actions button {
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid #e2e8f0;
+      transition: transform .15s ease, background-color .15s ease;
+    }
+    .save-fallback .sf-actions button:active { transform: scale(.99); }
+    .save-fallback .sf-share { grid-column: 1 / -1; background: #0f172a; color: #fff; border-color: #0f172a; }
+    .save-fallback .sf-file { background: #fff; color: #334155; }
+    .save-fallback .sf-close { background: #f1f5f9; color: #334155; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -425,12 +519,11 @@
                 <select id="ptoolQuality" class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-800" aria-label="저장 화질"></select>
               </div>
 
-              <div class="grid grid-cols-3 gap-2">
-                <button id="ptoolSaveAll" type="button" class="py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">전체 저장</button>
-                <button id="ptoolShare" type="button" class="py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800">공유</button>
-                <button id="ptoolSave" type="button" class="py-2.5 rounded-xl bg-slate-900 text-[11px] font-bold text-white">저장</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="ptoolSaveAll" type="button" class="py-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700">전체 사진첩 저장</button>
+                <button id="ptoolSave" type="button" class="py-2.5 rounded-xl bg-slate-900 text-[11px] font-bold text-white">📲 사진첩 · 카톡 저장</button>
               </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">전체 저장을 누르면 올린 사진 모두에 같은 색감을 적용해 저장해요. 자른 사진은 위 상품설명·착샷 생성에도 그대로 쓰여요.</p>
+              <p class="text-[10px] text-slate-400 leading-relaxed">버튼을 누르면 아이폰 공유 창이 떠요 → <b>「이미지 저장」</b>을 누르면 사진첩에 바로 들어가고, 카카오톡을 누르면 그대로 전송돼요. 전체 저장은 올린 사진 모두에 같은 색감을 적용해 한 번에 담고, 자른 사진은 위 상품설명·착샷 생성에도 그대로 쓰여요.</p>
             </div>
           </div>
         </details>
@@ -533,7 +626,7 @@
               </div>
 
               <button id="shootRefSave" type="button" class="hidden w-full py-2 rounded-lg bg-white border border-emerald-200 text-[11px] font-bold text-emerald-900 hover:bg-emerald-50 active:scale-[0.99] transition-all">
-                🖼 얼굴+옷 합성 레퍼런스 저장
+                📲 얼굴+옷 레퍼런스 사진첩 저장
               </button>
 
               <div class="rounded-lg bg-white/70 border border-emerald-100 px-2 py-1.5 space-y-1">
@@ -563,10 +656,9 @@
               </div>
               <div id="shootGallery" class="grid grid-cols-2 gap-2"></div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="shootSaveAll" type="button" class="py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-50">전체 저장</button>
-                <button id="shootShareAll" type="button" class="py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800 hover:bg-slate-200/70">전체 공유</button>
+                <button id="shootSaveAll" type="button" class="col-span-2 py-2.5 rounded-xl bg-slate-900 text-[11px] font-bold text-white">📲 전체 사진첩 저장 (여러 장 한 번에)</button>
               </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">사진을 누르면 크게 볼 수 있어요. AI가 그리는 방식이라 결과가 조금씩 달라집니다.</p>
+              <p class="text-[10px] text-slate-400 leading-relaxed">사진을 누르면 크게 볼 수 있어요. 저장을 누르면 아이폰 공유 창이 떠요 → 「이미지 저장」이 사진첩, 카카오톡이 바로 전송이에요. AI가 그리는 방식이라 결과가 조금씩 달라집니다.</p>
             </div>
           </div>
         </div>
@@ -931,20 +1023,19 @@
                   <span id="detailCanvasMeta" class="text-[11px] font-medium text-slate-500">860px 규격 준비됨</span>
                 </div>
                 <div class="grid grid-cols-3 sm:flex gap-2">
-                  <button type="button" id="detailDownloadPngBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                    <i data-lucide="image-down" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span>PNG 저장</span>
+                  <button type="button" id="detailDownloadPngBtn" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm transition-all whitespace-nowrap">
+                    <span>📲 PNG 저장</span>
                   </button>
-                  <button type="button" id="detailDownloadJpgBtn" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-                    <span>JPG (10MB↓)</span>
+                  <button type="button" id="detailDownloadJpgBtn" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm transition-all whitespace-nowrap">
+                    <span>📲 JPG 저장</span>
                   </button>
-                  <button type="button" id="detailDownloadHtmlBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                  <button type="button" id="detailDownloadHtmlBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
                     <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-                    <span>HTML 저장</span>
+                    <span>HTML</span>
                   </button>
                 </div>
               </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed -mt-0.5">아이폰에서는 버튼을 누르면 <b>공유 창</b>이 떠요 → <b>「이미지 저장」</b>을 누르면 사진첩에 바로 들어가고, 카카오톡·에어드롭으로 바로 보낼 수도 있어요. (JPG는 10MB 이하로 만들어 스마트스토어 업로드에 바로 쓰고, PC는 파일로 저장돼요)</p>
 
               <!-- 860px 상세페이지 라이브 미리보기 -->
               <div id="detailPreviewWrap" class="rounded-2xl border border-slate-200 bg-slate-100/80 p-2.5 sm:p-4 max-h-[680px] overflow-y-auto">
@@ -1435,6 +1526,176 @@
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
       }, 3000);
+    }
+
+    /* ── 📲 이미지 원터치 저장 ─────────────────────────────────────────────
+       아이폰은 <a download>로 저장하면 「파일」 앱 다운로드 폴더에 들어가 찾기 어렵다.
+       navigator.share(files)로 공유 시트를 띄우면 '이미지 저장'으로 사진첩에,
+       카카오톡을 눌러 바로 전송할 수 있다.
+         · 공유 미지원(PC 브라우저 등) → 기존처럼 파일 다운로드
+         · 공유 시트를 그냥 닫음(AbortError) → 토스트 없이 조용히 종료
+         · NotAllowedError(렌더링 지연으로 사용자 제스처 만료) → 길게 눌러 저장 /
+           버튼 한 번으로 공유 시트 다시 열기 안내 모달
+    */
+    const MOAPICK_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // 공유 시트는 휴대폰에서만 우선 사용한다. PC(Windows Chrome 등)는 OS 공유 창이
+    // 뜨는데 익숙하지 않으므로 기존처럼 파일 다운로드를 유지한다.
+    const MOAPICK_MOBILE_SHARE = MOAPICK_IOS || /Android/i.test(navigator.userAgent);
+
+    function moapickFileFrom(blob, filename) {
+      const type = (blob && blob.type) || 'image/png';
+      const name = filename || `MOAPICK_${Date.now()}.png`;
+      try { return new File([blob], name, { type }); } catch (e) { return null; }
+    }
+
+    function moapickCanShareFiles(files) {
+      if (!MOAPICK_MOBILE_SHARE) return false;
+      try {
+        return !!(files && files.length && navigator.share && navigator.canShare && navigator.canShare({ files }));
+      } catch (e) { return false; }
+    }
+
+    function moapickDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 20000);
+    }
+
+    const MOAPICK_FILE_HINT = '「파일」 앱 > 다운로드에서 확인할 수 있어요. 사진첩에 넣을 때는 이미지를 길게 눌러 저장해 주세요.';
+
+    /** 저장 안내 모달 — 사파리·홈화면 PWA·인앱 브라우저 어디서든
+     *  이미지를 길게(꾹) 눌러 '사진에 저장'으로 사진첩에 넣을 수 있게 한다. */
+    function showImageSaveFallback(blobs, names, opts = {}) {
+      const list = (Array.isArray(blobs) ? blobs : [blobs]).filter(Boolean);
+      if (!list.length) return;
+      const nameList = list.map((b, i) => ((Array.isArray(names) ? names[i] : names) || `MOAPICK_${i + 1}.png`));
+      const files = list.map((b, i) => moapickFileFrom(b, nameList[i])).filter(Boolean);
+      const box = document.createElement('div');
+      box.className = 'save-fallback';
+      box.innerHTML = `
+        <div class="save-fallback-panel" role="dialog" aria-modal="true" aria-label="사진첩 저장 안내">
+          <div class="sf-head">
+            <p class="sf-title">📲 사진첩에 저장하기</p>
+            <p class="sf-desc">이미지를 <b>길게(꾹) 눌러</b> 「사진에 저장」을 선택하면 사진첩에 바로 들어가요. <b>공유 창 열기</b>를 누르면 저장·카톡 전송을 한 번에 할 수도 있어요.</p>
+          </div>
+          <div class="sf-stage">
+            ${list.map((_, i) => `
+              <figure class="sf-item">
+                <img class="sf-img" data-i="${i}" alt="저장할 이미지 ${i + 1}" />
+                ${list.length > 1 ? `<figcaption class="sf-cap">${i + 1} / ${list.length}</figcaption>` : ''}
+              </figure>`).join('')}
+          </div>
+          <p class="sf-note" hidden></p>
+          <div class="sf-actions">
+            <button type="button" class="sf-share">📤 공유 창 열기</button>
+            <button type="button" class="sf-file">파일로 저장</button>
+            <button type="button" class="sf-close">닫기</button>
+          </div>
+        </div>`;
+
+      // blob: URL은 아이폰에서 '사진에 저장' 메뉴가 안 뜨는 경우가 있어 data: URL로 넣는다.
+      const objectUrls = [];
+      box.querySelectorAll('.sf-img').forEach((img, i) => {
+        const blob = list[i];
+        if (!blob) return;
+        if (blob.size > 24 * 1024 * 1024) {
+          const u = URL.createObjectURL(blob);
+          objectUrls.push(u);
+          img.src = u;
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => { img.src = reader.result; };
+        reader.readAsDataURL(blob);
+      });
+
+      const note = box.querySelector('.sf-note');
+      const showNote = (msg) => { note.textContent = msg; note.hidden = !msg; };
+      const close = () => {
+        box.remove();
+        objectUrls.forEach((u) => setTimeout(() => URL.revokeObjectURL(u), 300));
+      };
+
+      box.querySelector('.sf-share').addEventListener('click', async () => {
+        if (!files.length || !moapickCanShareFiles(files)) {
+          showNote('이 브라우저는 공유 창이 막혀 있어요. 위 이미지를 길게 눌러 「사진에 저장」을 눌러 주세요.');
+          return;
+        }
+        try {
+          await navigator.share({ files, title: opts.title || '모아픽' });
+          close();
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          showNote('공유 창을 열 수 없어요. 위 이미지를 길게 눌러 「사진에 저장」을 눌러 주세요.');
+        }
+      });
+      box.querySelector('.sf-file').addEventListener('click', () => {
+        list.forEach((b, i) => setTimeout(() => moapickDownloadBlob(b, nameList[i]), i * 400));
+        showToast(list.length > 1 ? `${list.length}장을 파일로 저장했어요. ${MOAPICK_FILE_HINT}` : MOAPICK_FILE_HINT);
+      });
+      box.querySelector('.sf-close').addEventListener('click', close);
+      box.addEventListener('click', (e) => { if (e.target === box) close(); });
+      document.body.appendChild(box);
+    }
+
+    /** 이미지 1장: 휴대폰이면 공유 시트(사진첩·카톡) → 안 되면 길게 눌러 저장 안내 모달,
+     *  PC면 기존처럼 파일 다운로드.
+     *  @returns 'shared' | 'cancelled' | 'fallback' | 'downloaded' */
+    async function shareOrDownloadImage(blob, filename, opts = {}) {
+      const name = filename || `MOAPICK_${Date.now()}.png`;
+      const file = moapickFileFrom(blob, name);
+      if (file && moapickCanShareFiles([file])) {
+        try {
+          await navigator.share({ files: [file], title: opts.title || '모아픽' });
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+      }
+      // 2순위 안전장치: 인앱 브라우저·공유 미지원·제스처 만료 등 — 다운로드만 하고 끝내지 않고
+      // 반드시 미리보기 모달을 함께 띄워 '길게 눌러 사진에 저장'으로도 넣을 수 있게 한다.
+      if (MOAPICK_MOBILE_SHARE) {
+        showImageSaveFallback([blob], [name], opts);
+        return 'fallback';
+      }
+      moapickDownloadBlob(blob, name);
+      if (!opts.quiet) showToast(MOAPICK_FILE_HINT, 'success');
+      return 'downloaded';
+    }
+
+    /** 이미지 여러 장: 공유 시트에 한 번에 담아 사진첩·카톡으로, 안 되면 모달(길게 눌러 저장) → PC는 순서대로 파일 저장. */
+    async function shareOrDownloadImages(blobs, filenames, opts = {}) {
+      const list = (blobs || []).filter(Boolean);
+      if (!list.length) return 'none';
+      const names = list.map((b, i) => ((filenames && filenames[i]) || `MOAPICK_${i + 1}.png`));
+      if (list.length === 1) return shareOrDownloadImage(list[0], names[0], opts);
+      const files = list.map((b, i) => moapickFileFrom(b, names[i])).filter(Boolean);
+      if (files.length > 1 && moapickCanShareFiles(files)) {
+        try {
+          await navigator.share({ files, title: opts.title || '모아픽' });
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+      }
+      if (MOAPICK_MOBILE_SHARE) {
+        showImageSaveFallback(list, names, opts);
+        return 'fallback';
+      }
+      for (let i = 0; i < list.length; i++) {
+        moapickDownloadBlob(list[i], names[i]);
+        await new Promise((r) => setTimeout(r, 420));
+      }
+      showToast(`${list.length}장을 파일로 저장했어요.`);
+      return 'downloaded';
+    }
+
+    function moapickSaveToast(result, detail) {
+      if (result === 'shared') showToast(`공유 창에서 「이미지 저장」을 누르면 사진첩에 바로 들어가요${detail ? ' · ' + detail : ''}`, 'success');
+      else if (result === 'downloaded') showToast(`파일로 저장했어요${detail ? ' · ' + detail : ''}`, 'success');
     }
 
     // 클립보드 복사: iOS Safari / iframe 대응 3단계
@@ -4058,8 +4319,8 @@ ${toneGuideline}
         st.busy = true;
         try {
           const out = await exportItem(it);
-          download(out.blob, fname(it, out.ext, st.items.indexOf(it)));
-          showToast(`${out.w}×${out.h} · ${Math.round(out.blob.size / 1024)}KB로 저장했습니다.`, 'success');
+          const result = await shareOrDownloadImage(out.blob, fname(it, out.ext, st.items.indexOf(it)), { title: '모아픽 사진' });
+          moapickSaveToast(result, `${out.w}×${out.h} · ${Math.round(out.blob.size / 1024)}KB`);
         } catch (e) { showToast(e.message || '저장하지 못했습니다.', 'error'); }
         finally { st.busy = false; }
       }
@@ -4067,32 +4328,22 @@ ${toneGuideline}
       async function saveAll() {
         if (!st.items.length || st.busy) return;
         st.busy = true;
-        let total = 0;
         try {
+          const blobs = [];
+          const names = [];
+          let total = 0;
           for (let i = 0; i < st.items.length; i++) {
             const out = await exportItem(st.items[i]);
+            blobs.push(out.blob);
+            names.push(fname(st.items[i], out.ext, i));
             total += out.blob.size;
-            download(out.blob, fname(st.items[i], out.ext, i));
-            await new Promise(r => setTimeout(r, 420));
           }
-          showToast(`${st.items.length}장 저장을 시작했습니다 · 합계 ${Math.round(total / 1024)}KB`, 'success');
+          const result = await shareOrDownloadImages(blobs, names, { title: '모아픽 사진' });
+          if (result === 'shared') {
+            showToast(`${blobs.length}장을 공유 창에 담았어요 · 「이미지 저장」으로 사진첩에 넣으세요 · 합계 ${Math.round(total / 1024)}KB`, 'success');
+          }
         } catch (e) { showToast(e.message || '저장하지 못했습니다.', 'error'); }
         finally { st.busy = false; }
-      }
-
-      async function shareActive() {
-        const it = cur();
-        if (!it) return;
-        try {
-          const out = await exportItem(it);
-          const file = new File([out.blob], `MOAPICK_${stamp()}.${out.ext}`, { type: out.blob.type });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: '모아픽 사진' });
-          } else {
-            download(out.blob, fname(it, out.ext, st.items.indexOf(it)));
-            showToast('이 브라우저는 바로 공유가 안 되어 저장으로 대신했습니다.');
-          }
-        } catch (e) { if (e && e.name === 'AbortError') return; showToast(e.message || '공유하지 못했습니다.', 'error'); }
       }
 
       /* ── 보정 UI ── */
@@ -4191,7 +4442,6 @@ ${toneGuideline}
         P('ptoolUndo').addEventListener('click', undoOriginal);
         P('ptoolSave').addEventListener('click', saveActive);
         P('ptoolSaveAll').addEventListener('click', saveAll);
-        P('ptoolShare').addEventListener('click', () => shareActive());
 
         const crop = P('ptoolCrop');
         crop.addEventListener('pointerdown', onDown);
@@ -4801,23 +5051,16 @@ ${toneGuideline}
         return `MOAPICK_${st ? st.short : 'shoot'}_${stampNow()}.png`;
       }
       function downloadBlob(blob, name) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = name; a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 20000);
+        moapickDownloadBlob(blob, name);
       }
       async function saveItem(item) {
-        downloadBlob(item.blob, shootFileName(item));
+        const name = shootFileName(item);
+        const result = await shareOrDownloadImage(item.blob, name, { title: '모아픽 착샷' });
+        moapickSaveToast(result, name.replace(/^MOAPICK_/, ''));
+        return result;
       }
       async function shareItem(item) {
-        const file = new File([item.blob], shootFileName(item), { type: item.blob.type || 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: '모아픽 착샷' });
-          return true;
-        }
-        downloadBlob(item.blob, shootFileName(item));
-        return false;
+        return saveItem(item);
       }
 
       /* ── UI ── */
@@ -4939,10 +5182,7 @@ ${toneGuideline}
               </button>
               <div class="flex items-center justify-between gap-1 px-1.5 py-1.5">
                 <span class="text-[10px] font-bold text-slate-700 truncate">${st.short}</span>
-                <span class="flex gap-1 shrink-0">
-                  <button type="button" class="shoot-save px-1.5 py-1 rounded-md bg-slate-100 text-[10px] font-bold text-slate-700" data-i="${i}">저장</button>
-                  <button type="button" class="shoot-share px-1.5 py-1 rounded-md bg-slate-900 text-[10px] font-bold text-white" data-i="${i}">공유</button>
-                </span>
+                <button type="button" class="shoot-save px-2 py-1 rounded-md bg-slate-900 text-[10px] font-bold text-white shrink-0" data-i="${i}">📲 저장·공유</button>
               </div>
             </div>`;
         }).join('');
@@ -4950,19 +5190,7 @@ ${toneGuideline}
         grid.querySelectorAll('.shoot-save').forEach(b => b.addEventListener('click', async () => {
           const item = shootState.results[Number(b.dataset.i)];
           if (!item) return;
-          await saveItem(item);
-          showToast('사진첩에 저장했습니다. (다운로드 폴더 확인)', 'success');
-        }));
-        grid.querySelectorAll('.shoot-share').forEach(b => b.addEventListener('click', async () => {
-          const item = shootState.results[Number(b.dataset.i)];
-          if (!item) return;
-          try {
-            const ok = await shareItem(item);
-            if (!ok) showToast('이 브라우저는 바로 공유가 안 되어 저장으로 대신했습니다.');
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-            showToast('공유하지 못했습니다.', 'error');
-          }
+          try { await saveItem(item); } catch (err) { showToast('저장하지 못했습니다.', 'error'); }
         }));
         grid.querySelectorAll('.shoot-open').forEach(b => b.addEventListener('click', () => {
           const item = shootState.results[Number(b.dataset.i)];
@@ -4978,14 +5206,12 @@ ${toneGuideline}
           <div class="w-full max-w-md flex flex-col items-center gap-3">
             <img src="${item.url}" alt="${styleLabel(item.style)}" />
             <div class="flex gap-2">
-              <button type="button" class="lb-save px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold">저장</button>
-              <button type="button" class="lb-share px-4 py-2.5 rounded-xl bg-slate-700 text-white text-xs font-bold">공유</button>
+              <button type="button" class="lb-save px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold">📲 사진첩·카톡 저장</button>
               <button type="button" class="lb-close px-4 py-2.5 rounded-xl bg-white/15 text-white text-xs font-bold border border-white/30">닫기</button>
             </div>
           </div>`;
-        box.querySelector('.lb-save').addEventListener('click', async () => { await saveItem(item); showToast('사진첩에 저장했습니다.', 'success'); });
-        box.querySelector('.lb-share').addEventListener('click', async () => {
-          try { await shareItem(item); } catch (err) {}
+        box.querySelector('.lb-save').addEventListener('click', async () => {
+          try { await saveItem(item); } catch (err) { showToast('저장하지 못했습니다.', 'error'); }
         });
         box.querySelector('.lb-close').addEventListener('click', () => box.remove());
         box.addEventListener('click', (e) => { if (e.target === box) box.remove(); });
@@ -5140,11 +5366,11 @@ ${toneGuideline}
             const g = await garmentImage();
             if (!g) { showToast('먼저 옷 사진을 1장 이상 올려 주세요.', 'error'); return; }
             const c = composeRef(shootState.faceImg, g);
-            c.toBlob((blob) => {
-              if (!blob) { showToast('레퍼런스를 만들지 못했습니다.', 'error'); return; }
-              downloadBlob(blob, `MOAPICK_REF_${stampNow()}.png`);
-              showToast('레퍼런스 1장을 저장했습니다. Flow·제미나이에 이 사진만 첨부하세요.', 'success');
-            }, 'image/png');
+            const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+            if (!blob) { showToast('레퍼런스를 만들지 못했습니다.', 'error'); return; }
+            const name = `MOAPICK_REF_${stampNow()}.png`;
+            const result = await shareOrDownloadImage(blob, name, { title: '모아픽 레퍼런스' });
+            if (result !== 'cancelled') moapickSaveToast(result, 'Flow·제미나이에 이 사진만 첨부하세요');
           });
         }
         const freeDetails = $('shootFreeDetails');
@@ -5188,24 +5414,13 @@ ${toneGuideline}
         });
 
         $('shootSaveAll').addEventListener('click', async () => {
-          for (const item of shootState.results) {
-            await saveItem(item);
-            await new Promise(r => setTimeout(r, 450));
-          }
-          showToast(`${shootState.results.length}장 저장을 시작했습니다. (다운로드 폴더 확인)`, 'success');
-        });
-        $('shootShareAll').addEventListener('click', async () => {
+          const items = shootState.results || [];
+          if (!items.length) return;
           try {
-            const files = shootState.results.map(item => new File([item.blob], shootFileName(item), { type: item.blob.type || 'image/png' }));
-            if (navigator.canShare && navigator.canShare({ files })) {
-              await navigator.share({ files, title: '모아픽 착샷 세트' });
-            } else {
-              for (const item of shootState.results) { await saveItem(item); await new Promise(r => setTimeout(r, 450)); }
-              showToast('이 브라우저는 여러 장 공유가 안 되어 전체 저장으로 대신했습니다.');
-            }
+            const result = await shareOrDownloadImages(items.map(i => i.blob), items.map(i => shootFileName(i)), { title: '모아픽 착샷 세트' });
+            if (result === 'shared') showToast(`${items.length}장을 공유 창에 담았어요 · 「이미지 저장」으로 사진첩에 넣으세요`, 'success');
           } catch (err) {
-            if (err && err.name === 'AbortError') return;
-            showToast('공유하지 못했습니다.', 'error');
+            showToast('저장하지 못했습니다.', 'error');
           }
         });
 
@@ -5304,6 +5519,70 @@ ${toneGuideline}
         previewOpen: true,
         busy: false
       };
+
+      /* ── 📲 내보내기 사전 준비 ────────────────────────────────────────
+         아이폰 공유 시트는 누른 순간의 사용자 제스처가 살아 있어야 열린다.
+         860px 통이미지 캔버스 렌더·PNG 인코딩이 1초 넘게 걸리면 제스처가 만료되어
+         NotAllowedError가 난다. 그래서 미리보기가 바뀌면 조용히(1.6초 뒤) 캔버스를
+         그려 PNG/JPG blob까지 만들어 두고, 저장 버튼을 누르면 바로 공유 시트를 띄운다. */
+      const exportPrep = { key: '', png: null, jpg: null, w: 0, h: 0 };
+      let exportPrepTimer = null;
+      let exportPrepSeq = 0;
+
+      function hashStr(s) {
+        let h = 5381;
+        const t = String(s == null ? '' : s);
+        for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+        return h.toString(36) + '_' + t.length;
+      }
+
+      function exportKey(data, selected) {
+        return [
+          studioState.theme, studioState.brand, studioState.specText, studioState.autoCrop ? 1 : 0,
+          (selected || []).map(p => p.id).join('|'),
+          hashStr(data && data.product_title), hashStr(data && data.full_description),
+          hashStr(JSON.stringify((data && data.material_info) || {})),
+          hashStr(JSON.stringify((data && data.fit_and_design) || {})),
+          hashStr(JSON.stringify((data && data.size_guide) || {})),
+          hashStr(JSON.stringify((data && data.styling_tips) || [])),
+          hashStr((data && data.color) || '')
+        ].join('::');
+      }
+
+      function scheduleExportPrep(delay = 1600) {
+        clearTimeout(exportPrepTimer);
+        exportPrepTimer = setTimeout(() => {
+          if (document.hidden) { scheduleExportPrep(4000); return; }
+          prepareExportBlobs();
+        }, delay);
+      }
+
+      async function prepareExportBlobs() {
+        const data = getAnalysisData();
+        if (!data) return;
+        const selected = getSelectedPhotos();
+        const key = exportKey(data, selected);
+        if (exportPrep.key === key && exportPrep.png && exportPrep.jpg) return;
+        const seq = ++exportPrepSeq;
+        try {
+          const t = THEMES[studioState.theme] || THEMES.minimal;
+          const images = await buildEffectiveImages(selected);
+          if (seq !== exportPrepSeq) return;
+          const canvas = await renderDetailCanvas(data, images, t);
+          if (seq !== exportPrepSeq) return;
+          const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (seq !== exportPrepSeq) return;
+          const jpg = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.90));
+          if (seq !== exportPrepSeq) return;
+          exportPrep.key = key;
+          exportPrep.png = png;
+          exportPrep.jpg = jpg;
+          exportPrep.w = canvas.width;
+          exportPrep.h = canvas.height;
+        } catch (err) {
+          console.warn('[상세페이지 내보내기 준비 실패]', err);
+        }
+      }
 
       const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s == null ? '' : s)
@@ -5570,6 +5849,7 @@ ${toneGuideline}
         const images = await buildEffectiveImages(selected);
         vp.innerHTML = buildDetailHtmlFragment(data, images, t, false);
         if (meta) meta.textContent = `860px 규격 · 사진 ${images.length}컷 · ${t.name}`;
+        scheduleExportPrep();
       }
 
       // Canvas 2D 헬퍼
@@ -5966,21 +6246,37 @@ ${toneGuideline}
         studioState.busy = true;
         const btn = format === 'jpeg' ? $('detailDownloadJpgBtn') : $('detailDownloadPngBtn');
         const origHtml = btn ? btn.innerHTML : '';
-        if (btn) btn.innerHTML = '<span>생성 중...</span>';
+        if (btn) btn.innerHTML = '<span>준비 중...</span>';
 
         try {
-          const t = THEMES[studioState.theme] || THEMES.minimal;
-          const images = await buildEffectiveImages(getSelectedPhotos());
-          const canvas = await renderDetailCanvas(data, images, t);
-          const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
           const ext = format === 'jpeg' ? 'jpg' : 'png';
-          const quality = format === 'jpeg' ? 0.90 : undefined;
-          const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+          const filename = `${safeFilename(data.product_title)}-860px.${ext}`;
+          const selected = getSelectedPhotos();
+          const key = exportKey(data, selected);
+
+          // 미리 만들어 둔 blob이 있으면 지금 당장(제스처 살아있을 때) 공유 시트를 띄운다.
+          let blob = null;
+          let w = 0;
+          let h = 0;
+          if (exportPrep.key === key && exportPrep[ext]) {
+            blob = exportPrep[ext];
+            w = exportPrep.w;
+            h = exportPrep.h;
+          } else {
+            const t = THEMES[studioState.theme] || THEMES.minimal;
+            const images = await buildEffectiveImages(selected);
+            const canvas = await renderDetailCanvas(data, images, t);
+            blob = await new Promise((resolve) => canvas.toBlob(resolve, format === 'jpeg' ? 'image/jpeg' : 'image/png', format === 'jpeg' ? 0.90 : undefined));
+            w = canvas.width;
+            h = canvas.height;
+          }
           if (!blob) throw new Error('이미지 변환 실패');
-          triggerDownloadBlob(blob, `${safeFilename(data.product_title)}-860px.${ext}`);
+
+          const result = await shareOrDownloadImage(blob, filename, { title: '모아픽 상세페이지', quiet: true });
           const mb = (blob.size / (1024 * 1024)).toFixed(2);
           if (typeof showToast === 'function') {
-            showToast(`860×${canvas.height}px ${ext.toUpperCase()} 저장 완료 (${mb}MB)`, 'success');
+            if (result === 'shared') showToast(`공유 창에서 「이미지 저장」을 누르면 사진첩에 바로 들어가요 · 860×${h}px ${mb}MB`, 'success');
+            else if (result === 'downloaded') showToast(`860×${h}px ${ext.toUpperCase()} 파일로 저장했어요 (${mb}MB)`, 'success');
           }
         } catch (err) {
           console.error('[상세페이지 저장 오류]', err);
