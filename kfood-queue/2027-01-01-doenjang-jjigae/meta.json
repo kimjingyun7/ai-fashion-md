@@ -1,0 +1,129 @@
+{
+ "id": "2027-01-01-doenjang-jjigae",
+ "series": "@how_to_kfood · Ghibli 2D hanok kitchen · Day 1",
+ "menu": "Ttukbaegi Doenjang Jjigae",
+ "menu_ko": "뚝배기 된장찌개",
+ "date_proposed": "2027-01-01",
+ "publish_time": "18:00 America/New_York (17:00 America/Chicago)",
+ "status": "ready",
+ "hook_text": "Easy Ttukbaegi Doenjang Jjigae",
+ "hook_window_s": [
+  0.0,
+  2.0
+ ],
+ "duration_s": 16.917,
+ "video": {
+  "file": "video.mp4",
+  "width": 1080,
+  "height": 1920,
+  "fps": 24,
+  "codec": "h264+aac",
+  "size_bytes": 15848676,
+  "size_mib": 15.11,
+  "lufs": -15.6,
+  "true_peak_dbtp": -2.3,
+  "sha256": "468d7d44c356e06ba371c6ce41d6d76d0a947c2476ce141bb5d26358a548edb3"
+ },
+ "cover": {
+  "file": "cover.png",
+  "width": 1080,
+  "height": 1920,
+  "sha256": "349219e3555cf7ea781260b5950d5eb883366fa6e8b3b4fa5cb100d199c490dd"
+ },
+ "caption": {
+  "file": "caption.txt",
+  "language": "en",
+  "format": "lunas_cozykitchen 5-step",
+  "sha256": "aa6aaeae571644b08893fd3e0b63b2b41087b1eb44ed989ac07570701b3fef65"
+ },
+ "source_final_720": "work/how-to-kfood-ghibli/day01-doenjang-jjigae/final/day01-doenjang-jjigae-ghibli-9x16.mp4",
+ "generation": {
+  "tool": "Dreamina web (dreamina.capcut.com)",
+  "model": "Dreamina Seedance 2.6 Flash",
+  "mode": "First and last frames (first frame = keyframe)",
+  "aspect": "9:16",
+  "resolution": "720P",
+  "clip_seconds": 5,
+  "unlimited": true,
+  "credits_used_per_clip": 0,
+  "balance_before": 8771,
+  "balance_after_cut03": 8771,
+  "balance_seen_before_cut04": 8861,
+  "balance_final_check": 8771,
+  "note": "balance rose +90 (8,771 -> 8,861) between cut03 and cut04, then was back at 8,771 at the 14:12 CST check; no deduction was charged for these 4 runs (all 0 cr, Unlimited active: Seedance 2.6 Flash 720P bonus until 2027-01-07 19:50)"
+ },
+ "clips": [
+  {
+   "file": "clips/01_pick_zucchini.mp4",
+   "keyframe": "01_pick_zucchini.png",
+   "beat": "pick zucchini (snip + lift)"
+  },
+  {
+   "file": "clips/02_chop_veggies.mp4",
+   "keyframe": "02_chop_veggies.png",
+   "beat": "chop zucchini on board"
+  },
+  {
+   "file": "clips/03_simmer_ttukbaegi.mp4",
+   "keyframe": "03_simmer_ttukbaegi.png",
+   "beat": "simmer ttukbaegi + stir"
+  },
+  {
+   "file": "clips/04_serve_maru.mp4",
+   "keyframe": "04_serve_maru.png",
+   "beat": "ladle stew over rice on maru"
+  }
+ ],
+ "segments": [
+  {
+   "cut": 1,
+   "file": "clips/01_pick_zucchini.mp4",
+   "in": 0.05,
+   "out": 4.45,
+   "start": 0.0,
+   "end": 4.22
+  },
+  {
+   "cut": 2,
+   "file": "clips/02_chop_veggies.mp4",
+   "in": 0.02,
+   "out": 4.35,
+   "start": 4.22,
+   "end": 8.37
+  },
+  {
+   "cut": 3,
+   "file": "clips/03_simmer_ttukbaegi.mp4",
+   "in": 0.05,
+   "out": 4.35,
+   "start": 8.37,
+   "end": 12.49
+  },
+  {
+   "cut": 4,
+   "file": "clips/04_serve_maru.mp4",
+   "in": 0.05,
+   "out": 4.45,
+   "start": 12.49,
+   "end": 16.917
+  }
+ ],
+ "qa": {
+  "qa_sheet": "final/qa_sheet.png",
+  "first_frame_keyframe_corr": {
+   "01": 0.9964,
+   "02": 0.9981,
+   "03": 0.9978,
+   "04": 0.9926
+  }
+ },
+ "bundle_files": [
+  "video.mp4",
+  "cover.png",
+  "caption.txt",
+  "meta.json"
+ ],
+ "queue_target_dir": "kfood-queue/2027-01-01-doenjang-jjigae/",
+ "pushed_to_github": false,
+ "note": "GitHub push pending user OK. index_item.json is the entry to append to kfood-queue/index.json when approved."
+}

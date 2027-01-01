@@ -2,6 +2,21 @@
   "account": "@how_to_kfood",
   "timezone": "America/New_York",
   "publish_time": "18:00",
-  "updated_at": "2026-12-31T05:22:00-06:00",
-  "items": []
+  "updated_at": "2027-01-01T20:34:56Z",
+  "items": [
+    {
+      "id": "2027-01-01-doenjang-jjigae",
+      "date": "2027-01-01",
+      "menu": "Ttukbaegi Doenjang Jjigae",
+      "status": "ready",
+      "dir": "kfood-queue/2027-01-01-doenjang-jjigae/",
+      "video": "kfood-queue/2027-01-01-doenjang-jjigae/video.mp4",
+      "cover": "kfood-queue/2027-01-01-doenjang-jjigae/cover.png",
+      "caption": "kfood-queue/2027-01-01-doenjang-jjigae/caption.txt",
+      "video_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-01-doenjang-jjigae/video.mp4",
+      "cover_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-01-doenjang-jjigae/cover.png",
+      "caption_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-01-doenjang-jjigae/caption.txt",
+      "duration_s": 16.917
+    }
+  ]
 }
