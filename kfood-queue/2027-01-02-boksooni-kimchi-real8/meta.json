@@ -1,0 +1,187 @@
+{
+ "id": "2027-01-02-boksooni-kimchi-real8",
+ "series": "@how_to_kfood · Chef Boksooni real-photo hanok kitchen (kimjang day)",
+ "menu": "Kimjang Kimchi (Traditional Napa Cabbage Kimchi)",
+ "menu_ko": "김장 김치",
+ "date_proposed": "2027-01-02",
+ "publish_time": "18:00 America/New_York (17:00 America/Chicago)",
+ "status": "ready",
+ "hook_text": "Chef Boksooni's Kimjang Kimchi",
+ "hook_window_s": [
+  0.0,
+  2.0
+ ],
+ "duration_s": 34.042,
+ "video": {
+  "file": "video.mp4",
+  "width": 1080,
+  "height": 1920,
+  "fps": 24,
+  "codec": "h264+aac",
+  "size_bytes": 41105742,
+  "size_mib": 39.2,
+  "lufs": -15.1,
+  "true_peak_dbtp": -1.6,
+  "sha256": "c9fed47b5d32fee816d4078453cb7885f17b33792b5e7cc81c2cb8bf229152f5"
+ },
+ "cover": {
+  "file": "cover.png",
+  "width": 1080,
+  "height": 1920,
+  "sha256": "499131aa20da46398b486b7a644463e713e82b83c8a97f3ecfc4957734a0c88a"
+ },
+ "caption": {
+  "file": "caption.txt",
+  "language": "en",
+  "format": "lunas_cozykitchen-style multi-step English recipe (ingredients + 6 numbered steps + keywords + 5 hashtags)",
+  "file_ko_en": "caption_ko_en.txt",
+  "note_ko_en": "bilingual ko+en caption (countrymouse.kitchen style + next-menu comment vote) kept as reference, not used as queue caption",
+  "sha256": "7f1d2aad3674bc34046b514a952ff06db4888d12280cec2d6721c6f2345dcd57"
+ },
+ "caption_ko_en": {
+  "file": "caption_ko_en.txt",
+  "language": "ko+en",
+  "bundled_only": true,
+  "sha256": "6f91ec14567789699f19d0c3ab01e7ce63e05f2b17661002547a64fe5ef0827f"
+ },
+ "source_final_720": "work/chef-boksooni-kimchi-real8/final/chef-boksooni-kimjang-kimchi-9x16.mp4",
+ "generation": {
+  "tool": "Dreamina web (dreamina.capcut.com)",
+  "model": "Dreamina Seedance 2.6 Flash",
+  "mode": "First and last frames (first frame = keyframe)",
+  "aspect": "9:16",
+  "resolution": "720P",
+  "clip_seconds": 5,
+  "unlimited": true,
+  "credits_used_per_clip": 0,
+  "balance_before_cut07_submit_0743cst": 8771,
+  "balance_on_cut08_submit_0845cst": 8771,
+  "balance_final_check_1013cst": 8861,
+  "note": "All 8 clips submitted one at a time with Unlimited ON and cost 0 (Generate showed 0 with 70 struck through). Header balance was 8,771 cr at 07:43 (cut07 already queued) and at 08:45 (cut08 submit). At 10:08-10:13 CST the header read 8,861 cr (+90, no deduction charged for any generation)."
+ },
+ "clips": [
+  {
+   "file": "clips/01_hero.mp4",
+   "keyframe": "01_boksooni_apron_hero.png",
+   "beat": "hero prep: sniffs chili, licks lips, pats basin, nods"
+  },
+  {
+   "file": "clips/02_slice_radish.mp4",
+   "keyframe": "02_paws_slice_radish.png",
+   "beat": "two paws slice radish into julienne"
+  },
+  {
+   "file": "clips/03_mix_paste.mp4",
+   "keyframe": "03_paws_mix_paste.png",
+   "beat": "two paws toss red kimchi paste"
+  },
+  {
+   "file": "clips/04_spread_cabbage.mp4",
+   "keyframe": "04_paws_spread_cabbage.png",
+   "beat": "two paws brush paste between salted leaves"
+  },
+  {
+   "file": "clips/05_focused_face.mp4",
+   "keyframe": "05_boksooni_focused_face.png",
+   "beat": "focused face, tongue tip, pasted paw"
+  },
+  {
+   "file": "clips/06_wrap_jar.mp4",
+   "keyframe": "06_paws_wrap_kimchi.png",
+   "beat": "two paws roll kimchi into onggi jar"
+  },
+  {
+   "file": "clips/07_tear_kimchi_rice.mp4",
+   "keyframe": "07_paws_tear_kimchi_rice.png",
+   "beat": "two paws tear fresh kimchi over steaming rice"
+  },
+  {
+   "file": "clips/08_happy_ending.mp4",
+   "keyframe": "08_boksooni_happy_bite.png",
+   "beat": "happy ending grin beside rice + kimchi, sniffs the bowl"
+  }
+ ],
+ "segments": [
+  {
+   "cut": 1,
+   "file": "clips/01_hero.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 0.0,
+   "end": 4.23
+  },
+  {
+   "cut": 2,
+   "file": "clips/02_slice_radish.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 4.23,
+   "end": 8.46
+  },
+  {
+   "cut": 3,
+   "file": "clips/03_mix_paste.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 8.46,
+   "end": 12.69
+  },
+  {
+   "cut": 4,
+   "file": "clips/04_spread_cabbage.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 12.69,
+   "end": 16.92
+  },
+  {
+   "cut": 5,
+   "file": "clips/05_focused_face.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 16.92,
+   "end": 21.15
+  },
+  {
+   "cut": 6,
+   "file": "clips/06_wrap_jar.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 21.15,
+   "end": 25.38
+  },
+  {
+   "cut": 7,
+   "file": "clips/07_tear_kimchi_rice.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 25.38,
+   "end": 29.61
+  },
+  {
+   "cut": 8,
+   "file": "clips/08_happy_ending.mp4",
+   "in": 0.04,
+   "out": 4.45,
+   "start": 29.61,
+   "end": 34.042
+  }
+ ],
+ "qa": {
+  "qa_sheet": "final/qa_sheet.png"
+ },
+ "bundle_files": [
+  "video.mp4",
+  "cover.png",
+  "caption.txt",
+  "meta.json"
+ ],
+ "local_extra_files": [
+  "caption_ko_en.txt",
+  "index_item.json",
+  "index.ready.json"
+ ],
+ "queue_target_dir": "kfood-queue/2027-01-02-boksooni-kimchi-real8/",
+ "pushed_to_github": true,
+ "note": "Pushed to kimjingyun7/ai-fashion-md main -> kfood-queue/2027-01-02-boksooni-kimchi-real8/ (4 files) + kfood-queue/index.json (item appended; Day-1 item preserved). Approved by user: 김장다된거 체크하고 찰떡이한데 전달해."
+}

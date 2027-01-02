@@ -2,7 +2,7 @@
   "account": "@how_to_kfood",
   "timezone": "America/New_York",
   "publish_time": "18:00",
-  "updated_at": "2027-01-01T20:34:56Z",
+  "updated_at": "2027-01-02T16:17:30Z",
   "items": [
     {
       "id": "2027-01-01-doenjang-jjigae",
@@ -17,6 +17,20 @@
       "cover_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-01-doenjang-jjigae/cover.png",
       "caption_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-01-doenjang-jjigae/caption.txt",
       "duration_s": 16.917
+    },
+    {
+      "id": "2027-01-02-boksooni-kimchi-real8",
+      "date": "2027-01-02",
+      "menu": "Kimjang Kimchi",
+      "status": "ready",
+      "dir": "kfood-queue/2027-01-02-boksooni-kimchi-real8/",
+      "video": "kfood-queue/2027-01-02-boksooni-kimchi-real8/video.mp4",
+      "cover": "kfood-queue/2027-01-02-boksooni-kimchi-real8/cover.png",
+      "caption": "kfood-queue/2027-01-02-boksooni-kimchi-real8/caption.txt",
+      "video_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-02-boksooni-kimchi-real8/video.mp4",
+      "cover_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-02-boksooni-kimchi-real8/cover.png",
+      "caption_raw": "https://raw.githubusercontent.com/kimjingyun7/ai-fashion-md/main/kfood-queue/2027-01-02-boksooni-kimchi-real8/caption.txt",
+      "duration_s": 34.042
     }
   ]
 }
